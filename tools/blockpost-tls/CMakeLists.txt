@@ -228,6 +228,10 @@ if(BUILD_TESTING)
     endif()
     set_tests_properties(tls_tcp_commands tls_quic_commands tls_stdio_bridge tls_inner_channel
         tls_inner_commands tls_wss_http tls_wss_commands PROPERTIES TIMEOUT 50)
+    # Four SLH-DSA signatures can exceed the suite timeout under RISC-V emulation.
+    if(CMAKE_SYSTEM_PROCESSOR STREQUAL "riscv64")
+        set_tests_properties(tls_inner_commands PROPERTIES TIMEOUT 600)
+    endif()
     add_test(NAME tls_source_policy COMMAND "${CMAKE_COMMAND}"
         "-DSOURCE_DIRECTORY=${CMAKE_CURRENT_SOURCE_DIR}/src"
         -P "${CMAKE_CURRENT_SOURCE_DIR}/cmake/check-source.cmake")

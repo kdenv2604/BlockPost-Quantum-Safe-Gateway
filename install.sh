@@ -24,7 +24,8 @@ printf '%s\n' "$version" | LC_ALL=C grep -Eq '^4\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]
 case $(uname -m) in
     x86_64) arch=x64 ;;
     aarch64|arm64) arch=arm64 ;;
-    *) fail 'this installer supports Linux x64 and ARM64' ;;
+    riscv64) arch=riscv64 ;;
+    *) fail 'this installer supports Linux x64, ARM64 and RISC-V 64' ;;
 esac
 [ "$(id -u)" -eq 0 ] || fail 'run the installer with sudo'
 script_dir=$(dirname -- "$(readlink -f -- "$0")")

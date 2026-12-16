@@ -48,6 +48,7 @@ class Target(NamedTuple):
 TARGETS = {
     "linux-x64": Target("linux-amd64", "linux-x86_64", 0x3E, 2, 0),
     "linux-arm64": Target("linux-arm64", "linux-aarch64", 0xB7, 2, 0),
+    "linux-riscv64": Target("linux-riscv64", "linux64-riscv64", 0xF3, 2, 0),
     "freebsd-i386": Target("freebsd-386", "BSD-x86-elf", 0x03, 1, 9),
     "freebsd-x64": Target("freebsd-amd64", "BSD-x86_64", 0x3E, 2, 9),
     "freebsd-arm64": Target("freebsd-arm64", "BSD-aarch64", 0xB7, 2, 9),
@@ -55,6 +56,10 @@ TARGETS = {
     "windows-arm64": Target("windows-arm64.exe", "VC-WIN64-ARM", 0xAA64),
     "macos-x64": Target("darwin-amd64", "darwin64-x86_64-cc", 0x01000007),
     "macos-arm64": Target("darwin-arm64", "darwin64-arm64-cc", 0x0100000C),
+}
+LINUX_SQLITE_PATHS = {
+    "linux-arm64": "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0.8.6",
+    "linux-riscv64": "/usr/lib/riscv64-linux-gnu/libsqlite3.so.0.8.6",
 }
 DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
         "SSH-CUTOVER.md", "SSH-CUTOVER.ru.md")
@@ -248,9 +253,9 @@ def package(version, build, output, platform=None):
             settings = json.loads(files[prefix + "direct.json.example"])
             settings["quicHelper"] = f"/opt/blockpost-gateway/quic/{target}/BlockPost.Quic"
             files[prefix + "direct.json.example"] = (json.dumps(settings, indent=2) + "\n").encode()
-        if target == "linux-arm64":
+        if target in LINUX_SQLITE_PATHS:
             settings = json.loads(files[prefix + "exchange.json.example"])
-            settings["sqliteLibrary"] = "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0.8.6"
+            settings["sqliteLibrary"] = LINUX_SQLITE_PATHS[target]
             files[prefix + "exchange.json.example"] = (json.dumps(settings, indent=2) + "\n").encode()
         suffix = ".zip" if windows else ".tar.gz"
         archive = output / f"BlockPost-Quantum-Safe-Gateway-{version}-{target}{suffix}"

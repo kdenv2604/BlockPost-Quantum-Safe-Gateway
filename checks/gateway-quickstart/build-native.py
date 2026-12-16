@@ -25,6 +25,7 @@ SQLITE_WINDOWS = {
 TARGETS = {
     ("Linux", "x64"): "linux-x86_64",
     ("Linux", "arm64"): "linux-aarch64",
+    ("Linux", "riscv64"): "linux64-riscv64",
     ("Darwin", "x64"): "darwin64-x86_64-cc",
     ("Darwin", "arm64"): "darwin64-arm64-cc",
     ("Windows", "x64"): "VC-WIN64A",
@@ -110,7 +111,9 @@ def main():
     parser.add_argument("--sqlite-only", action="store_true", help="Prepare SQLite without compiling the native helper.")
     args = parser.parse_args()
     system = platform.system()
-    architecture = {"x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64"}.get(platform.machine().lower())
+    architecture = {
+        "x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64", "riscv64": "riscv64",
+    }.get(platform.machine().lower())
     if (system, architecture) not in TARGETS:
         parser.error("a supported native Linux, Windows or macOS runner is required")
     env = os.environ.copy()

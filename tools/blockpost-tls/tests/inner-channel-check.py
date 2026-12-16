@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: MIT
 import errno
+import platform
 import secrets
 import socket
 import subprocess
@@ -13,6 +14,8 @@ from pathlib import Path
 from local_unix import unix_listener
 
 TIMEOUT = 8
+# SLH-DSA signing can exceed the normal process timeout on emulated RISC-V.
+ROOT_SIGN_TIMEOUT = 120 if platform.machine().lower() == "riscv64" else TIMEOUT
 CLOSE_NOTIFY = b"BLOCKPOST_TLS_CLOSE_NOTIFY\n"
 
 
@@ -44,7 +47,8 @@ def close_child(child):
 
 
 def framed_result(executable, command, payload=b""):
-    result = subprocess.run([executable, command], input=payload, capture_output=True, timeout=TIMEOUT)
+    result = subprocess.run([executable, command], input=payload, capture_output=True,
+                            timeout=ROOT_SIGN_TIMEOUT if command == "root-sign" else TIMEOUT)
     if result.returncode or len(result.stdout) < 3 or result.stdout[0] != 0:
         raise AssertionError(f"{command} did not return a ready frame")
     length = int.from_bytes(result.stdout[1:3], "big")
@@ -63,6 +67,7 @@ def exchange(executable, path, listener, dual, roots=None, serial=0):
     claims = []
     with ThreadPoolExecutor(max_workers=4) as workers:
         try:
+            prepared = []
             for index, role in enumerate(("client", "server")):
                 identity = framed_result(executable, "identity-generate") if dual else identity_frame()
                 proof = b""
@@ -81,6 +86,9 @@ def exchange(executable, path, listener, dual, roots=None, serial=0):
                         claims.append(proof[:68] + validity)
                     else:
                         claims.append(b"")
+                # Prepare both proofs before either side starts its handshake deadline.
+                prepared.append((role, identity, proof))
+            for role, identity, proof in prepared:
                 child = subprocess.Popen(
                     inner_command(executable, role, path, dual), stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
