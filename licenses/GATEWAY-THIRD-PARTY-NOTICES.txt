@@ -17,9 +17,9 @@ System.ServiceProcess.ServiceController 10.0.16 are licensed under MIT.
 Their license and notices are included under dotnet/10.0.16.
 
 SQLite
-FreeBSD packages include SQLite 3.55.0, built from the public-domain SQLite
-amalgamation with SQLITE_THREADSAFE=1. See SQLITE.md for the bundled build
-information. Other packages use a host-provided SQLite library.
+FreeBSD and Linux RISC-V 64 packages include SQLite 3.55.0, built from the
+public-domain SQLite amalgamation with SQLITE_THREADSAFE=1. Other packages use
+a host-provided SQLite library.
 https://sqlite.org/copyright.html
 
 .NET and ASP.NET Core runtimes

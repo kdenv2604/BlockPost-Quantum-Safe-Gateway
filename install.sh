@@ -46,12 +46,14 @@ for path in "$app_dir" "$config_dir" "$systemd_dir/blockpost-gateway.service" "$
     [ ! -e "$path" ] && [ ! -L "$path" ] || fail "existing installation files at $path; use the deployment guide to upgrade"
 done
 
-sqlite=$(ldconfig -p | awk '$1 == "libsqlite3.so.0" && !path {path = $NF} END {print path}')
-[ -n "$sqlite" ] && [ -f "$sqlite" ] || fail 'install the SQLite shared library first'
-sqlite=$(readlink -f -- "$sqlite")
-case $sqlite in
-    /*[!a-zA-Z0-9_./-]*) fail 'unsupported SQLite library path' ;;
-esac
+if [ "$arch" != riscv64 ]; then
+    sqlite=$(ldconfig -p | awk '$1 == "libsqlite3.so.0" && !path {path = $NF} END {print path}')
+    [ -n "$sqlite" ] && [ -f "$sqlite" ] || fail 'install the SQLite shared library first'
+    sqlite=$(readlink -f -- "$sqlite")
+    case $sqlite in
+        /*[!a-zA-Z0-9_./-]*) fail 'unsupported SQLite library path' ;;
+    esac
+fi
 
 stage=$(mktemp -d -- /opt/.blockpost-install.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
@@ -81,6 +83,11 @@ release="$stage/release"
 [ -f "$release/app/BlockPost.Gateway.dll" ] &&
     [ -x "$release/app/quic/linux-$arch/BlockPost.Quic" ] &&
     [ -f "$release/deploy/gateway/exchange.json.example" ] || fail 'release is missing gateway files'
+if [ "$arch" = riscv64 ]; then
+    # Debian 13's system SQLite is too old; use the tested library from the signed archive.
+    [ -f "$release/app/libsqlite3.so.0" ] || fail 'RISC-V release is missing the bundled SQLite library'
+    sqlite="$app_dir/libsqlite3.so.0"
+fi
 for unit in blockpost-gateway-init.service blockpost-gateway.service; do
     [ -f "$release/deploy/gateway/systemd/$unit" ] || fail "release is missing $unit"
 done

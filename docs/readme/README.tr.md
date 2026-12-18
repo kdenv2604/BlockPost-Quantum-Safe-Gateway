@@ -41,6 +41,7 @@ Gateway için 10.0.16 veya üzeri .NET ve ASP.NET Core çalışma zamanları ile
 
 - **Windows x64/ARM64.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. [Kurulum](../WINDOWS.md)
 - **Linux x64/ARM64.** glibc 2.34 veya üzeri gerekir. `sudo sh install.sh 4.0.0` komutunu çalıştırmadan önce iki çalışma zamanını, SQLite'ı, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. Betiği deponun güvenilir bir kopyasından çalıştırın. [Kurulum](../DEPLOY.md)
+- **Linux RISC-V 64.** Arşiv SQLite 3.55.0 içerir; kurucu onu sistem kitaplığından ayrı kullanır. İki çalışma zamanını, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. [Kurulum](../DEPLOY.md)
 - **macOS.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. Düzeltilen 4.0.0 arşivleri macOS 15 ve sonraki sürümleri destekler. Intel Mac'lerde x64, Apple Silicon'da ARM64 kullanın. [Kurulum](../MACOS.md)
 - **FreeBSD.** Sürümün güvenilir bir kopyasındaki kurulum betiğini kullanın (FreeBSD 14.5 i386 veya 15.1 x64/ARM64). Betik arşivi doğrular, doğrulanmış 10.0.16 çalışma zamanlarını indirir ve arşivle gelen SQLite 3.55.0'ı kurar. ARM64'te sistemin TCP gönderim tamponu boyutunu koruyun. [Kurulum](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/366ddc1f9d1f34e24192d36b39a933f5b31a4312/docs/FREEBSD.md)
 

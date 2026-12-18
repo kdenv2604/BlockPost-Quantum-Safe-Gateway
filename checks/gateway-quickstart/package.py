@@ -6,6 +6,8 @@ managedSha256 (BlockPost.dll and BlockPost.Gateway.dll), helperVersion (full
 --version stdout), opensslProvenance (blockpost-openssl-provenance.json contents)
 and ctestSha256 (SHA-256 of ctest --output-junit output). Capture these on the
 target from the exact clean build and binaries used for the native checks.
+For linux-riscv64, also provide build/sqlite/linux-riscv64/libsqlite3.so.0 and
+the tested SQLite hash, version and source SHA3-256 in the helper receipt.
 """
 
 import argparse
@@ -59,8 +61,9 @@ TARGETS = {
 }
 LINUX_SQLITE_PATHS = {
     "linux-arm64": "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0.8.6",
-    "linux-riscv64": "/usr/lib/riscv64-linux-gnu/libsqlite3.so.0.8.6",
+    "linux-riscv64": "/opt/blockpost-gateway/libsqlite3.so.0",
 }
+SQLITE_SOURCE = json.loads(Path(__file__).with_name("sqlite-source.json").read_text(encoding="utf-8"))
 DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
         "SSH-CUTOVER.md", "SSH-CUTOVER.ru.md")
 LEGACY_API = (b"SealRequest", b"ImportRecipientKey", b"VaultExchangeKeyStore", b"ServerExchangeKeyStore",
@@ -104,6 +107,17 @@ def verify_helper(target, data, revision):
         raise ValueError(f"Incorrect native executable architecture: {target}")
     if revision.encode("ascii") + b"\0" not in data or TLS_PROFILE.encode("ascii") not in data:
         raise ValueError(f"The native helper does not contain the expected clean revision and TLS profile: {target}")
+
+
+def verify_riscv_sqlite(data, report):
+    # The receipt binds the packaged library to the SQLite used in native checks.
+    if (len(data) < 64 or data[:7] != b"\x7fELF\x02\x01\x01"
+            or struct.unpack_from("<HHI", data, 16) != (3, 0xF3, 1)):
+        raise ValueError("SQLite is not a RISC-V 64 shared library")
+    expected = {"sha256": digest(data), "version": SQLITE_SOURCE["version"],
+                "sourceSha3_256": SQLITE_SOURCE["sha3_256"]}
+    if report.get("sqlite") != expected:
+        raise ValueError("The tested SQLite receipt does not match the RISC-V library and pinned source")
 
 
 def clean_source_revision():
@@ -237,17 +251,23 @@ def package(version, build, output, platform=None):
         report = json.loads(helper.with_name(helper.name + ".verification.json").read_bytes())
         xml = helper.with_name(helper.name + ".ctest.xml").read_bytes()
         verify_receipt(target, report, xml, version, revision, helper_hash, managed_hashes, lock)
-        prepared.append((target, windows, app, data, helper_hash, managed_hashes, report["ctestSha256"]))
+        sqlite = None
+        if target == "linux-riscv64":
+            sqlite = (build / "sqlite" / target / "libsqlite3.so.0").read_bytes()
+            verify_riscv_sqlite(sqlite, report)
+        prepared.append((target, windows, app, data, helper_hash, managed_hashes, report["ctestSha256"], sqlite))
 
     receipt = []
     static = common_files(lock["version"])
     if clean_source_revision() != revision:
         raise ValueError("The source revision changed while preparing the package")
     output.mkdir()
-    for target, windows, app, data, helper_hash, managed_hashes, ctest_hash in prepared:
+    for target, windows, app, data, helper_hash, managed_hashes, ctest_hash, sqlite in prepared:
         files = static | app
         name = "app/quic/BlockPost.Quic.exe" if windows else f"app/quic/{target}/BlockPost.Quic"
         files[name] = data
+        if sqlite is not None:
+            files["app/libsqlite3.so.0"] = sqlite
         prefix = "deploy/gateway/"
         if not windows:
             settings = json.loads(files[prefix + "direct.json.example"])
@@ -266,7 +286,7 @@ def package(version, build, output, platform=None):
         receipt.append({"archive": archive.name, "target": target, "sourceRevision": revision, "sha256": checksum,
                         "sha384": hashlib.sha384(archive_bytes).hexdigest(), "helperSha256": {target: helper_hash},
                         "managedSha256": managed_hashes, "gatewaySha256": managed_hashes["BlockPost.Gateway.dll"],
-                        "ctestSha256": ctest_hash})
+                        "ctestSha256": ctest_hash, **({"sqliteSha256": digest(sqlite)} if sqlite is not None else {})})
         print(f"PASS {archive.name} {checksum}", flush=True)
     (output / "verification.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 

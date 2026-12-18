@@ -16,8 +16,9 @@ from urllib.parse import urlsplit
 
 
 TLS_SOURCE = Path(__file__).resolve().parents[2] / "tools/blockpost-tls"
-SQLITE_VERSION = "3550000"
-SQLITE_AMALGAMATION = "d1ae05ff834bde94ce8d795034d3727ea12fae09711b96703539ba580b824214"
+SQLITE_SOURCE = json.loads(Path(__file__).with_name("sqlite-source.json").read_text(encoding="utf-8"))
+SQLITE_VERSION = SQLITE_SOURCE["archiveVersion"]
+SQLITE_AMALGAMATION = SQLITE_SOURCE["sha3_256"]
 SQLITE_WINDOWS = {
     "x64": "5f7a30b2c16df8173222e9f2d32713ee894c0b8bc71e378d5880043ed3820a14",
     "arm64": "510a8a4756e5978b0b62d45f82518fc2d7400ad360f9c0ccadc4a9fb7029c68f",
