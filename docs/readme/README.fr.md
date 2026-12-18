@@ -41,7 +41,7 @@ La passerelle requiert les environnements d’exécution .NET et ASP.NET Core à
 
 - **Windows x64/ARM64.** Installez séparément les deux environnements d’exécution et SQLite. [Installation](../WINDOWS.md)
 - **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.0`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md)
-- **Linux RISC-V 64.** L’archive contient SQLite 3.55.0, utilisée par le programme d’installation séparément de la bibliothèque système. Installez les deux environnements d’exécution, systemd et OpenSSL 3.5 ou ultérieur. [Installation](../DEPLOY.md)
+- **Linux RISC-V 64.** Nos builds .NET nécessitent glibc 2.38 ou ultérieur. L’archive contient SQLite 3.55.0, utilisée par le programme d’installation séparément de la bibliothèque système. Installez les deux environnements d’exécution, systemd et OpenSSL 3.5 ou ultérieur. [Installation](../DEPLOY.md)
 - **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Les archives corrigées de la version 4.0.0 prennent en charge macOS 15 et les versions ultérieures. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)
 - **FreeBSD.** Utilisez le script d’installation d’une copie de confiance de la version (FreeBSD 14.5 i386 ou 15.1 x64/ARM64). Il vérifie l’archive, télécharge les environnements vérifiés 10.0.16 et installe SQLite 3.55.0 fourni avec l’archive. Sur ARM64, conservez la taille du tampon d’envoi TCP définie par le système. [Installation](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/366ddc1f9d1f34e24192d36b39a933f5b31a4312/docs/FREEBSD.md)
 
