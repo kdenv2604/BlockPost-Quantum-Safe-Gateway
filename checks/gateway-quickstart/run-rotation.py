@@ -80,13 +80,13 @@ def expect_command_failure(gateway, *args, expected):
     assert result.returncode != 0 and expected in result.stderr, (args, result.stderr)
 
 
-def run(args):
+def run(args, *, peer_args=None):
     with ExitStack() as cleanup:
         root = Path(cleanup.enter_context(tempfile.TemporaryDirectory(prefix="bp-rotation-"))).resolve()
         first_backend, second_backend = (cleanup.enter_context(Backend()) for _ in range(2))
         ports = reserve_ports(6)
         first = Gateway(root / "a", args, first_backend, "route-a", ports[:3])
-        second = Gateway(root / "b", args, second_backend, "route-b", ports[3:])
+        second = Gateway(root / "b", args if peer_args is None else peer_args, second_backend, "route-b", ports[3:])
         for gateway in (first, second):
             cleanup.callback(gateway.stop)
         first.configure_identity_policy(90, 120)

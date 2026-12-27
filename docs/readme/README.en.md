@@ -1,4 +1,4 @@
-# BlockPost Gateway Post-Quantum
+# BlockPost Quantum-Safe Gateway
 
 Post-quantum protection
 
@@ -14,7 +14,13 @@ Application → local CONNECT → QUIC / WSS / TLS/TCP → remote Gateway → au
 
 The 4.0.0 profile is deliberately **double hybrid**: key establishment combines ML-KEM-1024 with ephemeral P-384 ECDHE in `SecP384r1MLKEM1024`, while peer authentication requires both ML-DSA-87 mutual TLS and a separate session-bound ECDSA P-384 proof. Outer and inner connections use TLS 1.3 and the sole cipher suite `TLS_AES_256_GCM_SHA384`. Each handshake derives fresh traffic keys. Session resumption, tickets, and 0-RTT are disabled. The profile rejects RSA, P-256, and earlier wire versions.
 
-QUIC and direct TLS/TCP use outer ALPN `blockpost-inner-stream/3`. WSS uses outer ALPN `http/1.1` and accepts `GET /blockpost/v1/tunnel` with an HTTP/1.1 WebSocket upgrade and the exact `Sec-WebSocket-Protocol: blockpost-inner-stream-v3`. Other requests receive the **BlockPost · 403 Forbidden** page after successful TLS. The inner ALPN is `blockpost-inner/4` on all carriers.
+| Connection segment | ALPN |
+| --- | --- |
+| Outer QUIC and direct TLS/TCP | `blockpost-inner-stream/3` |
+| Outer WSS | `http/1.1` |
+| Inner TLS for all transports | `blockpost-inner/4` |
+
+WSS accepts only `GET /blockpost/v1/tunnel` with an HTTP/1.1 WebSocket upgrade and the exact `Sec-WebSocket-Protocol: blockpost-inner-stream-v3` header. Other requests receive the **BlockPost · 403 Forbidden** page after a successful TLS handshake.
 
 The `BPI4` identity combines an ML-DSA-87 key proven in mutual TLS with a separate P-384 ECDSA key that signs a proof bound to the session. For key rotation, peers can pin the SLH-DSA-SHAKE-256s root `BPR1`. Its signed binding links the root to the current `BPI4` for a limited time. The `SHA384:` fingerprint covers the complete identity. Third-party libraries may support other algorithms. The Gateway handshake and identity checks enforce this profile. [Protocol](../protocol.md)
 
@@ -33,9 +39,18 @@ To migrate to 4.0.0, update both peers, reissue their transport certificates, ru
 
 ## Build and deploy
 
-Version 4.0.0 is undergoing release verification. The nine packaging targets are Windows x64 and ARM64, Linux x64 and ARM64, FreeBSD i386, x64, and ARM64, and macOS x64 and ARM64. Each target has its own package and verification. Gateway requires .NET and ASP.NET Core Runtime 10.0.16 or newer, SQLite 3.54.1 or newer with mutex support, and the native helper for the host architecture.
+Choose the signed archive for your architecture from [release 4.0.1 for FreeBSD](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1) or [release 4.0.0 for Windows, Linux, and macOS](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0). Before extracting it, use the trusted release keys to verify both signatures on `SHA384SUMS` (ML-DSA-87 and SLH-DSA-SHAKE-256s), then check the archive’s SHA-384 digest.
 
-Build Gateway with .NET SDK 10.0.405 or newer and `dotnet build src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true`. The native helper statically links the pinned OpenSSL 4.1.1 build. Gateway stores private keys in SQLite records encrypted with AES-256-GCM and uses a separate unlock key. [Build the native helper](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
+Gateway requires the .NET and ASP.NET Core runtimes, version 10.0.16 or later, and SQLite 3.54.1 or later with mutex support. The archive includes the native `BlockPost.Quic` helper for its architecture.
+
+- **Windows x64/ARM64.** Install both runtimes and SQLite separately. [Installation](../WINDOWS.md)
+- **Linux x64/ARM64.** Requires glibc 2.34 or later. Before running `sudo sh install.sh 4.0.0`, install both runtimes, SQLite, systemd and OpenSSL 3.5 or later. Run the script from a trusted checkout. [Installation](../DEPLOY.md)
+- **macOS.** Install both runtimes and SQLite separately. The corrected 4.0.0 archives support macOS 15 and later. Use x64 on Intel Macs and ARM64 on Apple Silicon. [Installation](../MACOS.md)
+- **FreeBSD.** Use the installer from a trusted checkout of the release (FreeBSD 14.5 i386 or 15.1 x64/ARM64). It verifies the archive, downloads the verified 10.0.16 runtimes and installs the bundled SQLite 3.55.0. On ARM64, keep the system TCP send buffer size. [Installation](../FREEBSD.md)
+
+Use the [Docker Compose demo](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) for an automated local check between two test gateways. For the first connection between production gateways, compare and approve their fingerprints over a trusted channel as described above.
+
+Build Gateway with .NET SDK 10.0.405 or newer and `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app`. The native helper statically links the pinned OpenSSL 4.1.1 build. Gateway stores private keys in SQLite records encrypted with AES-256-GCM and uses a separate unlock key. [Build the native helper](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 [Deployment guide](../DEPLOY.md) · [Configure up to 64 concurrent tunnels](../DEPLOY.md#gateway-capacity) · [Move SSH behind BlockPost](../SSH-CUTOVER.md)
 

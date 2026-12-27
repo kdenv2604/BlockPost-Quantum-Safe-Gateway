@@ -1,4 +1,4 @@
-# BlockPost Gateway на FreeBSD
+# BlockPost Quantum-Safe Gateway на FreeBSD
 
 | Система | Архив BlockPost |
 |---|---|
@@ -8,25 +8,29 @@
 
 ## Установка на чистой машине
 
-На FreeBSD x64 и ARM64 установщик скачивает архив рантаймов 10.0.16 с суффиксом `-r2`. Для офлайн-установки используйте файлы из [таблицы рантаймов](../deploy/freebsd/RUNTIME.md).
+На FreeBSD x64 и ARM64 установщик скачивает архив рантаймов 10.0.16 с суффиксом `-r3`. Для офлайн-установки используйте файлы из [таблицы рантаймов](../deploy/freebsd/RUNTIME.md).
 
 Возьмите `install-freebsd.sh`, `tools/release-verification.sh` и `release-keys/` из одной доверенной копии этого репозитория. Из её корня выполните от root:
 
 ```sh
-sh install-freebsd.sh 4.0.0
+sh install-freebsd.sh 4.0.1
 ```
 
-Скрипт определит архитектуру, установит зависимости через `pkg`, проверит обе подписи `SHA384SUMS` и SHA‑384 архива BlockPost. Затем скачает .NET и ASP.NET Core 10.0.16 для выбранной платформы, сверит закреплённые SHA‑256 и установит рантаймы рядом со шлюзом. [Архивы BlockPost](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0) · [Рантаймы .NET](https://github.com/kdenv2604/runtime/releases/tag/freebsd-v10.0.16)
+Скрипт определит архитектуру, установит зависимости через `pkg`, проверит обе подписи `SHA384SUMS` и SHA‑384 архива BlockPost. Затем скачает .NET и ASP.NET Core 10.0.16 для выбранной платформы, сверит закреплённые SHA‑256 и установит рантаймы рядом со шлюзом. [Выпуск для FreeBSD](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1) · [Рантаймы .NET](https://github.com/kdenv2604/runtime/releases/tag/freebsd-v10.0.16)
+
+На x64 и ARM64 установщик получает `libunwind-devel` из подписанного репозитория FreeBSD Latest, если пакета ещё нет. Остальные зависимости он устанавливает из настроенных системных репозиториев.
 
 В архив входит нативная SQLite 3.55.0 с мьютексами. Установщик размещает её рядом со шлюзом. [Происхождение SQLite](../deploy/freebsd/SQLITE.md)
 
-Для установки без доступа к GitHub передайте каталог с нужным архивом BlockPost, `SHA384SUMS`, обеими подписями и архивами рантаймов. ICU, MIT Kerberos, libinotify, libunwind и OpenSSL 3.5 или новее должны быть установлены заранее. [Имена файлов рантаймов](../deploy/freebsd/RUNTIME.md)
+На FreeBSD ARM64 используйте системный размер TCP-буфера отправки. В проверке 4.0.0 на FreeBSD 15.1 ARM64 с системным `SO_SNDBUF` 49 032 байта обмен по 1 МиБ в обе стороны с обоими EOF занял 18 мс. С принудительным буфером 4 КиБ тот же loopback-тест занял 61,985 с.
+
+Для установки без доступа к GitHub передайте каталог с нужным архивом BlockPost, `SHA384SUMS`, обеими подписями и архивами рантаймов. Заранее установите ICU, MIT Kerberos и OpenSSL 3.5 или новее. На x64 и ARM64 нужен пакет `libunwind-devel`, предоставляющий `libunwind.so.11`. На i386 установите `libunwind` и `libinotify`. [Имена файлов рантаймов](../deploy/freebsd/RUNTIME.md)
 
 ```sh
-sh install-freebsd.sh 4.0.0 --from-directory /path/to/archives
+sh install-freebsd.sh 4.0.1 --from-directory /path/to/archives
 ```
 
-Установщик готовит службу `blockpost_gateway`, ключ хранилища и базовую конфигурацию. При существующей установке он выдаст её путь. До обновления сохраните состояние, конфигурацию и ключ хранилища. [Обновление и миграция](DEPLOY.md#gateway-migration)
+Установщик готовит службу `blockpost_gateway`, ключ хранилища и базовую конфигурацию. При существующей установке он выдаст её путь. Для обслуживания FreeBSD запускайте и останавливайте шлюз через `service blockpost_gateway`. Перед обновлением сохраните `/var/db/blockpost-gateway` и `/usr/local/etc/blockpost-gateway` с исходными правами и владельцами. Защитите резервную копию `vault.key` так же, как ключ на исходном узле.
 
 ## Настроить маршруты и включить службу
 

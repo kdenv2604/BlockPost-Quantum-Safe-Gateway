@@ -10,7 +10,7 @@ fail() {
 }
 
 if [ "${1:-}" = --help ]; then
-    printf '%s\n' 'Usage: sh install-freebsd.sh 4.0.0 [--from-directory /path/to/archives]' \
+    printf '%s\n' 'Usage: sh install-freebsd.sh 4.0.1 [--from-directory /path/to/archives]' \
         'Use this script and release-keys/ from a trusted checkout. Run as root.' \
         'A fresh installation prepares the service. Configure routes before enabling it.'
     exit 0
@@ -58,17 +58,57 @@ for path in "$app" "$config" "$state" "$runtime_dir" "$service"; do
     [ ! -e "$path" ] && [ ! -L "$path" ] || fail "existing installation at $path; use the upgrade instructions"
 done
 
+stage=$(mktemp -d /usr/local/libexec/.blockpost-freebsd.XXXXXXXX)
+trap 'rm -rf "$stage"' EXIT
+trap 'exit 1' HUP INT TERM
+
+install_r3_unwind() (
+    if /usr/sbin/pkg info -e libunwind-devel; then
+        [ -r /usr/local/lib/libunwind.so.11 ] || fail 'installed libunwind-devel does not provide libunwind.so.11'
+        return
+    fi
+
+    # Quarterly can lack this ABI. Use official signed Latest for only this package.
+    # A private catalogue keeps the system repository configuration and cache intact.
+    repo=$stage/unwind-repo
+    ledger=$stage/unwind-db
+    cache=$stage/unwind-cache
+    mkdir "$repo" "$ledger" "$cache"
+    cat > "$repo/BlockPostFreeBSDLatest.conf" <<'REPO'
+BlockPostFreeBSDLatest: {
+    url: "pkg+https://pkg.FreeBSD.org/${ABI}/latest",
+    mirror_type: "srv",
+    signature_type: "fingerprints",
+    fingerprints: "/usr/share/keys/pkg",
+    enabled: yes
+}
+REPO
+    /usr/sbin/pkg -R "$repo" -o "PKG_DBDIR=$ledger" -o "PKG_CACHEDIR=$cache" \
+        update -f -r BlockPostFreeBSDLatest
+    /usr/sbin/pkg -R "$repo" -o "PKG_DBDIR=$ledger" -o "PKG_CACHEDIR=$cache" \
+        fetch -y -r BlockPostFreeBSDLatest -o "$cache" libunwind-devel
+    set -- "$cache"/All/Hashed/libunwind-devel-*.pkg
+    [ "$#" -eq 1 ] && [ -f "$1" ] && [ ! -L "$1" ] || fail 'expected one verified libunwind-devel package'
+    tar -tf "$1" | grep -Eq '^([.]/|/)?usr/local/lib/libunwind[.]so[.]11$' ||
+        fail 'official libunwind-devel package lacks libunwind.so.11'
+    ASSUME_ALWAYS_YES=yes /usr/sbin/pkg add "$1"
+    [ -r /usr/local/lib/libunwind.so.11 ] || fail 'libunwind.so.11 is missing after package installation'
+)
+
 if [ -z "$source_directory" ]; then
-    ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss icu krb5 libinotify libunwind
+    case "$version:$arch" in
+        4.0.1:x64|4.0.1:arm64)
+            ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss icu krb5
+            install_r3_unwind
+            ;;
+        *) ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss icu krb5 libinotify libunwind ;;
+    esac
     if ! (release_require_openssl) >/dev/null 2>&1; then
         ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y openssl
     fi
 fi
 release_require_openssl
 
-stage=$(mktemp -d /usr/local/libexec/.blockpost-freebsd.XXXXXXXX)
-trap 'rm -rf "$stage"' EXIT
-trap 'exit 1' HUP INT TERM
 archive="BlockPost-Quantum-Safe-Gateway-$version-freebsd-$arch.tar.gz"
 release_url="https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v$version"
 release_prepare_public_keys "$script_dir/release-keys" "$stage"

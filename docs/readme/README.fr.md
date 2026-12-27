@@ -1,4 +1,4 @@
-# BlockPost Gateway Post-Quantum
+# BlockPost Quantum-Safe Gateway
 
 Protection post-quantique
 
@@ -10,7 +10,13 @@ BlockPost est une passerelle open source qui permet de placer rapidement des ser
 
 Le profil 4.0.0 est volontairement **à double hybridation** : l’établissement de clé combine ML-KEM-1024 et ECDHE P-384 éphémère avec `SecP384r1MLKEM1024`, tandis que l’authentification du pair exige à la fois le TLS mutuel ML-DSA-87 et une preuve ECDSA P-384 distincte, liée à la session. Les connexions externe et interne utilisent TLS 1.3 et l’unique suite `TLS_AES_256_GCM_SHA384`. Chaque négociation dérive de nouvelles clés de trafic. La reprise de session, les tickets et le 0-RTT sont désactivés. Le profil rejette RSA, P-256 et les versions antérieures du protocole.
 
-QUIC et TLS/TCP direct utilisent l’ALPN externe `blockpost-inner-stream/3`. WSS utilise l’ALPN `http/1.1` et accepte `GET /blockpost/v1/tunnel` avec une mise à niveau WebSocket HTTP/1.1 et l’en-tête exact `Sec-WebSocket-Protocol: blockpost-inner-stream-v3`. Les autres requêtes reçoivent la page **BlockPost · 403 Forbidden** après la réussite de TLS. L’ALPN interne est `blockpost-inner/4` sur les trois transports.
+| Segment de connexion | ALPN |
+| --- | --- |
+| QUIC externe et TLS/TCP direct | `blockpost-inner-stream/3` |
+| WSS externe | `http/1.1` |
+| TLS interne pour tous les transports | `blockpost-inner/4` |
+
+WSS n’accepte que `GET /blockpost/v1/tunnel` avec une mise à niveau WebSocket en HTTP/1.1 et l’en-tête exact `Sec-WebSocket-Protocol: blockpost-inner-stream-v3`. Après une négociation TLS réussie, les autres requêtes reçoivent la page **BlockPost · 403 Forbidden**.
 
 L’identité `BPI4` associe une clé ML-DSA-87 vérifiée par TLS mutuel à une clé ECDSA P-384 distincte, qui signe une preuve liée à la session. Pour la rotation, les pairs peuvent épingler la racine SLH-DSA-SHAKE-256s `BPR1`. Une déclaration signée par cette racine rattache l’identité opérationnelle `BPI4` pour une durée limitée. L’empreinte `SHA384:` couvre l’intégralité de l’identité. Les bibliothèques tierces peuvent prendre en charge d’autres algorithmes. La passerelle impose ce profil lors de la négociation et de la vérification d’identité. [Protocole](../protocol.md)
 
@@ -29,9 +35,18 @@ Pour passer à la version 4.0.0, mettez à jour les deux pairs, réémettez leur
 
 ## Compiler et déployer
 
-La version 4.0.0 est en cours de validation avant publication. Des paquets individuels sont prévus pour Windows x64 et ARM64, Linux x64 et ARM64, FreeBSD i386, x64 et ARM64, et macOS x64 et ARM64. Chaque paquet est vérifié sur sa plateforme cible. La passerelle nécessite .NET et ASP.NET Core Runtime 10.0.16 ou ultérieur, SQLite 3.54.1 ou ultérieur avec prise en charge des mutex, ainsi que l’utilitaire natif adapté à l’architecture.
+Choisissez l’archive signée correspondant à votre architecture dans la [version 4.0.1 pour FreeBSD](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1) ou la [version 4.0.0 pour Windows, Linux et macOS](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0). Avant l’extraction, vérifiez les deux signatures de `SHA384SUMS` (ML-DSA-87 et SLH-DSA-SHAKE-256s) à l’aide des clés de confiance de la version, puis vérifiez la somme SHA-384 de l’archive.
 
-Compilez la passerelle avec le SDK .NET 10.0.405 ou ultérieur et `dotnet build src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true`. L’utilitaire natif lie statiquement la version OpenSSL 4.1.1 fixée par le projet. La passerelle chiffre ses clés privées dans SQLite avec AES-256-GCM et conserve séparément la clé de déchiffrement. [Compiler l’utilitaire natif](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
+La passerelle requiert les environnements d’exécution .NET et ASP.NET Core à partir de la version 10.0.16 et SQLite 3.54.1 ou ultérieur avec prise en charge des mutex. L’archive contient l’utilitaire natif `BlockPost.Quic` pour l’architecture correspondante.
+
+- **Windows x64/ARM64.** Installez séparément les deux environnements d’exécution et SQLite. [Installation](../WINDOWS.md)
+- **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.0`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md)
+- **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Les archives corrigées de la version 4.0.0 prennent en charge macOS 15 et les versions ultérieures. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)
+- **FreeBSD.** Utilisez le script d’installation d’une copie de confiance de la version (FreeBSD 14.5 i386 ou 15.1 x64/ARM64). Il vérifie l’archive, télécharge les environnements vérifiés 10.0.16 et installe SQLite 3.55.0 fourni avec l’archive. Sur ARM64, conservez la taille du tampon d’envoi TCP définie par le système. [Installation](../FREEBSD.md)
+
+La [démo Docker Compose](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) vérifie automatiquement deux passerelles de test en local. Lors de la première connexion entre deux passerelles de production, comparez et validez leurs empreintes par un canal de confiance, comme indiqué ci-dessus.
+
+Compilez la passerelle avec le SDK .NET 10.0.405 ou ultérieur et `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app`. L’utilitaire natif lie statiquement la version OpenSSL 4.1.1 fixée par le projet. La passerelle chiffre ses clés privées dans SQLite avec AES-256-GCM et conserve séparément la clé de déchiffrement. [Compiler l’utilitaire natif](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 [Guide de déploiement](../DEPLOY.md) · [Configurer jusqu’à 64 tunnels simultanés](../DEPLOY.md#gateway-capacity)
 

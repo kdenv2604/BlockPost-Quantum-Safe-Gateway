@@ -40,12 +40,12 @@ case "$architecture:$bits:$userland" in
         aspnet_sha=4f34540606c0ce07598cecdbd9d2fbe49e2a06859e206531febaf22d7147a2f0
         ;;
     amd64:64:15.1-RELEASE*)
-        core=dotnet-and-aspnetcore-runtime-$version-freebsd-x64-r2.tar.gz
-        core_sha=d56f3bbe12c328a88b16d2fca701174af92d1da30e255f0ec8c4f832b3aec428
+        core=dotnet-and-aspnetcore-runtime-$version-freebsd-x64-r3.tar.gz
+        core_sha=b84c58ac9ed0d529f01bbd05f8f81099d503a927b25e34f0b6971156b8adecb2
         ;;
     arm64:64:15.1-RELEASE*|aarch64:64:15.1-RELEASE*)
-        core=dotnet-and-aspnetcore-runtime-$version-freebsd-arm64-r2.tar.gz
-        core_sha=bb2b654f3ae0197e0de66446762521ff4891f6b2745334c53fd624d18d8168f1
+        core=dotnet-and-aspnetcore-runtime-$version-freebsd-arm64-r3.tar.gz
+        core_sha=9ddf2fc8a6430ef73b1b4acdda6aa3bb04df6117522d2e69c7262d0270c9f8d6
         ;;
     *) fail "No verified runtime bundle for FreeBSD $userland $architecture ($bits-bit)." ;;
 esac

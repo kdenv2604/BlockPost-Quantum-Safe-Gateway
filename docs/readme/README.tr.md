@@ -1,4 +1,4 @@
-# BlockPost Gateway Post-Quantum
+# BlockPost Quantum-Safe Gateway
 
 Kuantum sonrası koruma
 
@@ -10,7 +10,13 @@ BlockPost, mevcut TCP hizmetlerini güvenilen düğümler arasında hızla şifr
 
 4.0.0 profili bilinçli olarak **çift hibrittir**: anahtar kurulumu `SecP384r1MLKEM1024` içinde ML-KEM-1024 ile geçici P-384 ECDHE'yi birleştirir; eş kimlik doğrulaması ise hem karşılıklı TLS'de ML-DSA-87'yi hem de oturuma bağlı ayrı bir ECDSA P-384 kanıtını gerektirir. Dış ve iç bağlantılar TLS 1.3 ve tek şifre takımı `TLS_AES_256_GCM_SHA384` kullanır. Her el sıkışması yeni trafik anahtarları üretir. Oturum sürdürme, oturum biletleri ve 0-RTT kapalıdır. Profil RSA, P-256 ve önceki protokol sürümlerini reddeder.
 
-QUIC ve doğrudan TLS/TCP bağlantılarında dış ALPN `blockpost-inner-stream/3` değerini alır. WSS, `http/1.1` ALPN’sini kullanır ve HTTP/1.1 WebSocket yükseltmesi içeren `GET /blockpost/v1/tunnel` isteğini tam olarak `Sec-WebSocket-Protocol: blockpost-inner-stream-v3` başlığıyla kabul eder. Diğer istekler TLS başarıyla kurulduktan sonra **BlockPost · 403 Forbidden** sayfasını alır. Üç taşıma yönteminin iç ALPN değeri `blockpost-inner/4` olarak belirlenmiştir.
+| Bağlantı bölümü | ALPN |
+| --- | --- |
+| Dış QUIC ve doğrudan TLS/TCP | `blockpost-inner-stream/3` |
+| Dış WSS | `http/1.1` |
+| Tüm taşıma protokolleri için iç TLS | `blockpost-inner/4` |
+
+WSS yalnızca HTTP/1.1 WebSocket yükseltmesi içeren ve `Sec-WebSocket-Protocol: blockpost-inner-stream-v3` başlığıyla birebir eşleşen `GET /blockpost/v1/tunnel` isteğini kabul eder. TLS el sıkışması başarıyla tamamlandıktan sonra diğer isteklere **BlockPost · 403 Forbidden** sayfası döndürülür.
 
 `BPI4` kimliği, karşılıklı TLS ile doğrulanan ML-DSA-87 anahtarını ve oturuma bağlı bir kanıtı imzalayan ayrı bir ECDSA P-384 anahtarını bir araya getirir. Anahtar yenilemesi için eşler SLH-DSA-SHAKE-256s kök kimliği `BPR1` değerini sabitleyebilir. Kökün imzaladığı bağlama, geçerli `BPI4` kimliğini sınırlı bir süre için doğrular. `SHA384:` parmak izi kimliğin tüm baytlarını kapsar. Üçüncü taraf kitaplıklar başka algoritmaları destekleyebilir. Ağ geçidi el sıkışma ve kimlik doğrulamasında bu profili uygular. [Protokol](../protocol.md)
 
@@ -29,9 +35,18 @@ Gelen ve giden bağlantılar ayrı kimlikler ve kök anahtarlar kullanır. Sabit
 
 ## Derleme ve kurulum
 
-4.0.0 sürümünün yayın öncesi doğrulaması sürüyor. Windows x64 ve ARM64, Linux x64 ve ARM64, FreeBSD i386, x64 ve ARM64 ve macOS x64 ve ARM64 için ayrı paketler planlanıyor. Her paket kendi hedef platformunda doğrulanır. Gateway için .NET ve ASP.NET Core Runtime 10.0.16 veya üzeri, mutex desteği olan SQLite 3.54.1 veya üzeri ve ana makine mimarisine uygun yerel yardımcı program gerekir.
+Mimarinize uygun imzalı arşivi [FreeBSD için 4.0.1 sürümünden](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1) veya [Windows, Linux ve macOS için 4.0.0 sürümünden](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0) seçin. Arşivi açmadan önce güvenilir sürüm anahtarlarıyla `SHA384SUMS` dosyasının iki imzasını (ML-DSA-87 ve SLH-DSA-SHAKE-256s), ardından arşivin SHA-384 sağlama toplamını doğrulayın.
 
-Gateway’i .NET SDK 10.0.405 veya üzeriyle `dotnet build src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true` komutuyla derleyin. Yerel yardımcı program, sabitlenmiş OpenSSL 4.1.1 sürümüne statik olarak bağlanır. Ağ geçidi özel anahtarlarını SQLite içinde AES-256-GCM ile şifrelenmiş kayıtlarda saklar. Şifreyi açan anahtar ayrı tutulur. [Yerel yardımcı programı derleme](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
+Gateway için 10.0.16 veya üzeri .NET ve ASP.NET Core çalışma zamanları ile mutex desteği olan SQLite 3.54.1 veya üzeri gerekir. Arşiv ilgili mimari için yerel `BlockPost.Quic` yardımcı programını içerir.
+
+- **Windows x64/ARM64.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. [Kurulum](../WINDOWS.md)
+- **Linux x64/ARM64.** glibc 2.34 veya üzeri gerekir. `sudo sh install.sh 4.0.0` komutunu çalıştırmadan önce iki çalışma zamanını, SQLite'ı, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. Betiği deponun güvenilir bir kopyasından çalıştırın. [Kurulum](../DEPLOY.md)
+- **macOS.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. Düzeltilen 4.0.0 arşivleri macOS 15 ve sonraki sürümleri destekler. Intel Mac'lerde x64, Apple Silicon'da ARM64 kullanın. [Kurulum](../MACOS.md)
+- **FreeBSD.** Sürümün güvenilir bir kopyasındaki kurulum betiğini kullanın (FreeBSD 14.5 i386 veya 15.1 x64/ARM64). Betik arşivi doğrular, doğrulanmış 10.0.16 çalışma zamanlarını indirir ve arşivle gelen SQLite 3.55.0'ı kurar. ARM64'te sistemin TCP gönderim tamponu boyutunu koruyun. [Kurulum](../FREEBSD.md)
+
+İki test ağ geçidini yerel olarak otomatik denetlemek için [Docker Compose demosunu](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) kullanın. Üretim ağ geçitlerini ilk kez bağlarken yukarıda belirtildiği gibi parmak izlerini güvenilir bir kanal üzerinden karşılaştırıp onaylayın.
+
+Gateway’i .NET SDK 10.0.405 veya üzeriyle `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app` komutuyla derleyin. Yerel yardımcı program, sabitlenmiş OpenSSL 4.1.1 sürümüne statik olarak bağlanır. Ağ geçidi özel anahtarlarını SQLite içinde AES-256-GCM ile şifrelenmiş kayıtlarda saklar. Şifreyi açan anahtar ayrı tutulur. [Yerel yardımcı programı derleme](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 [Kurulum kılavuzu](../DEPLOY.md) · [64 eşzamanlı tünele kadar kapasiteyi yapılandırma](../DEPLOY.md#gateway-capacity)
 
