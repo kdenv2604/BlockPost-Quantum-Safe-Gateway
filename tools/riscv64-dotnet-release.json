@@ -1,0 +1,8 @@
+{
+  "version": "10.0.16",
+  "url": "https://github.com/kdenv2604/dotnet/releases/download/riscv64-10.0.16",
+  "archive": "aspnetcore-runtime-10.0.16-linux-riscv64.tar.gz",
+  "sha256": "d1556f0961a454ddffce5a06005a4f0f21659a78e7d27b73c4c6addf87674f52",
+  "manifestSha256": "ba7d65a98802c1968eece1dc19ec2b051a4b454ed650e303666582fba6dbeb30",
+  "sourceRevision": "343b431cdcdf02cc22000a3df5eb9463e2452b38"
+}

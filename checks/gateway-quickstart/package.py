@@ -64,7 +64,7 @@ LINUX_SQLITE_PATHS = {
     "linux-riscv64": "/opt/blockpost-gateway/libsqlite3.so.0",
 }
 SQLITE_SOURCE = json.loads(Path(__file__).with_name("sqlite-source.json").read_text(encoding="utf-8"))
-DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
+DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "LINUX-RISCV64.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
         "SSH-CUTOVER.md", "SSH-CUTOVER.ru.md")
 LEGACY_API = (b"SealRequest", b"ImportRecipientKey", b"VaultExchangeKeyStore", b"ServerExchangeKeyStore",
               b"GatewayIntroductionClient", b"GatewayOutboundHandshake")
