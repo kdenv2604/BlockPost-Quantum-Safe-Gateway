@@ -25,7 +25,12 @@ case $(uname -m) in
     x86_64) arch=x64 ;;
     aarch64|arm64) arch=arm64 ;;
     riscv64) arch=riscv64 ;;
-    *) fail 'this installer supports Linux x64, ARM64 and RISC-V 64' ;;
+    ppc64le) arch=ppc64le ;;
+    *) fail 'this installer supports Linux x64, ARM64, RISC-V 64 and PowerPC 64 LE' ;;
+esac
+case $arch in
+    riscv64|ppc64le) bundled_sqlite=1 ;;
+    *) bundled_sqlite=0 ;;
 esac
 [ "$(id -u)" -eq 0 ] || fail 'run the installer with sudo'
 script_dir=$(dirname -- "$(readlink -f -- "$0")")
@@ -70,7 +75,7 @@ for path in "$app_dir" "$config_dir" "$systemd_dir/blockpost-gateway.service" "$
     [ ! -e "$path" ] && [ ! -L "$path" ] || fail "existing installation files at $path; use the deployment guide to upgrade"
 done
 
-if [ "$arch" != riscv64 ]; then
+if [ "$bundled_sqlite" -eq 0 ]; then
     sqlite=$(ldconfig -p | awk '$1 == "libsqlite3.so.0" && !path {path = $NF} END {print path}')
     [ -n "$sqlite" ] && [ -f "$sqlite" ] || fail 'install the SQLite shared library first'
     sqlite=$(readlink -f -- "$sqlite")
@@ -107,9 +112,9 @@ release="$stage/release"
 [ -f "$release/app/BlockPost.Gateway.dll" ] &&
     [ -x "$release/app/quic/linux-$arch/BlockPost.Quic" ] &&
     [ -f "$release/deploy/gateway/exchange.json.example" ] || fail 'release is missing gateway files'
-if [ "$arch" = riscv64 ]; then
-    # Штатная SQLite Debian 13 слишком старая; используем проверенную комплектную библиотеку.
-    [ -f "$release/app/libsqlite3.so.0" ] || fail 'RISC-V release is missing the bundled SQLite library'
+if [ "$bundled_sqlite" -eq 1 ]; then
+    # Для этих архитектур используется проверенная SQLite из подписанного архива.
+    [ -f "$release/app/libsqlite3.so.0" ] || fail 'release is missing the bundled SQLite library'
     sqlite="$app_dir/libsqlite3.so.0"
 fi
 for unit in blockpost-gateway-init.service blockpost-gateway.service; do

@@ -6,8 +6,8 @@ managedSha256 (BlockPost.dll and BlockPost.Gateway.dll), helperVersion (full
 --version stdout), opensslProvenance (blockpost-openssl-provenance.json contents)
 and ctestSha256 (SHA-256 of ctest --output-junit output). Capture these on the
 target from the exact clean build and binaries used for the native checks.
-For linux-riscv64, also provide build/sqlite/linux-riscv64/libsqlite3.so.0 and
-the tested SQLite hash, version and source SHA3-256 in the helper receipt.
+For linux-riscv64 and linux-ppc64le, also provide build/sqlite/<target>/libsqlite3.so.0
+and the tested SQLite hash, version and source SHA3-256 in the helper receipt.
 """
 
 import argparse
@@ -51,6 +51,7 @@ TARGETS = {
     "linux-x64": Target("linux-amd64", "linux-x86_64", 0x3E, 2, 0),
     "linux-arm64": Target("linux-arm64", "linux-aarch64", 0xB7, 2, 0),
     "linux-riscv64": Target("linux-riscv64", "linux64-riscv64", 0xF3, 2, 0),
+    "linux-ppc64le": Target("linux-ppc64le", "linux-ppc64le", 0x15, 2, 0),
     "freebsd-i386": Target("freebsd-386", "BSD-x86-elf", 0x03, 1, 9),
     "freebsd-x64": Target("freebsd-amd64", "BSD-x86_64", 0x3E, 2, 9),
     "freebsd-arm64": Target("freebsd-arm64", "BSD-aarch64", 0xB7, 2, 9),
@@ -62,9 +63,11 @@ TARGETS = {
 LINUX_SQLITE_PATHS = {
     "linux-arm64": "/usr/lib/aarch64-linux-gnu/libsqlite3.so.0.8.6",
     "linux-riscv64": "/opt/blockpost-gateway/libsqlite3.so.0",
+    "linux-ppc64le": "/opt/blockpost-gateway/libsqlite3.so.0",
 }
+BUNDLED_SQLITE_TARGETS = {"linux-riscv64", "linux-ppc64le"}
 SQLITE_SOURCE = json.loads(Path(__file__).with_name("sqlite-source.json").read_text(encoding="utf-8"))
-DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "LINUX-RISCV64.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
+DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "LINUX-RISCV64.md", "LINUX-PPC64LE.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
         "SSH-CUTOVER.md", "SSH-CUTOVER.ru.md")
 LEGACY_API = (b"SealRequest", b"ImportRecipientKey", b"VaultExchangeKeyStore", b"ServerExchangeKeyStore",
               b"GatewayIntroductionClient", b"GatewayOutboundHandshake")
@@ -109,15 +112,15 @@ def verify_helper(target, data, revision):
         raise ValueError(f"The native helper does not contain the expected clean revision and TLS profile: {target}")
 
 
-def verify_riscv_sqlite(data, report):
-    # The receipt binds the packaged library to the SQLite used in native checks.
+def verify_bundled_sqlite(target, data, report):
+    # Архитектура и хеш связывают архив с библиотекой, использованной при проверках.
     if (len(data) < 64 or data[:7] != b"\x7fELF\x02\x01\x01"
-            or struct.unpack_from("<HHI", data, 16) != (3, 0xF3, 1)):
-        raise ValueError("SQLite is not a RISC-V 64 shared library")
+            or struct.unpack_from("<HHI", data, 16) != (3, TARGETS[target].machine, 1)):
+        raise ValueError(f"SQLite is not a {target} shared library")
     expected = {"sha256": digest(data), "version": SQLITE_SOURCE["version"],
                 "sourceSha3_256": SQLITE_SOURCE["sha3_256"]}
     if report.get("sqlite") != expected:
-        raise ValueError("The tested SQLite receipt does not match the RISC-V library and pinned source")
+        raise ValueError("The tested SQLite receipt does not match the bundled library and pinned source")
 
 
 def clean_source_revision():
@@ -252,9 +255,9 @@ def package(version, build, output, platform=None):
         xml = helper.with_name(helper.name + ".ctest.xml").read_bytes()
         verify_receipt(target, report, xml, version, revision, helper_hash, managed_hashes, lock)
         sqlite = None
-        if target == "linux-riscv64":
+        if target in BUNDLED_SQLITE_TARGETS:
             sqlite = (build / "sqlite" / target / "libsqlite3.so.0").read_bytes()
-            verify_riscv_sqlite(sqlite, report)
+            verify_bundled_sqlite(target, sqlite, report)
         prepared.append((target, windows, app, data, helper_hash, managed_hashes, report["ctestSha256"], sqlite))
 
     receipt = []

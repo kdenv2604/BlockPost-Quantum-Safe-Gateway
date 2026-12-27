@@ -27,6 +27,7 @@ TARGETS = {
     ("Linux", "x64"): "linux-x86_64",
     ("Linux", "arm64"): "linux-aarch64",
     ("Linux", "riscv64"): "linux64-riscv64",
+    ("Linux", "ppc64le"): "linux-ppc64le",
     ("Darwin", "x64"): "darwin64-x86_64-cc",
     ("Darwin", "arm64"): "darwin64-arm64-cc",
     ("Windows", "x64"): "VC-WIN64A",
@@ -114,6 +115,7 @@ def main():
     system = platform.system()
     architecture = {
         "x86_64": "x64", "amd64": "x64", "aarch64": "arm64", "arm64": "arm64", "riscv64": "riscv64",
+        "ppc64le": "ppc64le",
     }.get(platform.machine().lower())
     if (system, architecture) not in TARGETS:
         parser.error("a supported native Linux, Windows or macOS runner is required")
