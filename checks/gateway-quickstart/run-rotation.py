@@ -132,7 +132,7 @@ def run(args, *, peer_args=None):
             assert_denied(first, second, second_backend)
             print("PASS Минимум 2 закрыл туннель поколения 1 в одном направлении, обратный остался рабочим", flush=True)
 
-            assert change_identity(second, "rotate", "incoming", 2, not_after) == (
+            assert change_identity(second, "rotate", "incoming", 2, second_not_after) == (
                 second_incoming_root, second_incoming_fingerprint
             )
             assert second.read_identities() == {direction: pair[0] for direction, pair in second_roots.items()}
@@ -156,7 +156,7 @@ def run(args, *, peer_args=None):
         connect(second, first.authority, 200)
         print("PASS Отзыв сохранился после перезапуска, обратный маршрут работает", flush=True)
 
-        assert change_identity(second, "rotate", "outgoing", 2, not_after) == second_roots["outgoing"]
+        assert change_identity(second, "rotate", "outgoing", 2, second_not_after) == second_roots["outgoing"]
         assert_denied(first, second, second_backend)
         connect(second, first.authority, 200)
         print("PASS Исходящий ключ отдельно сменился с поколения 1 на 2, входящий остался отозван", flush=True)
