@@ -56,6 +56,7 @@ TARGETS = {
     "freebsd-i386": Target("freebsd-386", "BSD-x86-elf", 0x03, 1, 9),
     "freebsd-x64": Target("freebsd-amd64", "BSD-x86_64", 0x3E, 2, 9),
     "freebsd-arm64": Target("freebsd-arm64", "BSD-aarch64", 0xB7, 2, 9),
+    "freebsd-powerpc64le": Target("freebsd-powerpc64le", "BSD-ppc64le", 0x15, 2, 9),
     "windows-x64": Target("windows-amd64.exe", "VC-WIN64A", 0x8664),
     "windows-arm64": Target("windows-arm64.exe", "VC-WIN64-ARM", 0xAA64),
     "macos-x64": Target("darwin-amd64", "darwin64-x86_64-cc", 0x01000007),
