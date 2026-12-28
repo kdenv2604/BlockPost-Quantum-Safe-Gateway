@@ -42,7 +42,7 @@ Gateway için 10.0.16 veya üzeri .NET ve ASP.NET Core çalışma zamanları ile
 - **Windows x64/ARM64.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. [Kurulum](../WINDOWS.md)
 - **Linux x64/ARM64.** glibc 2.34 veya üzeri gerekir. `sudo sh install.sh 4.0.0` komutunu çalıştırmadan önce iki çalışma zamanını, SQLite'ı, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. Betiği deponun güvenilir bir kopyasından çalıştırın. [Kurulum](../DEPLOY.md)
 - **macOS.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. Düzeltilen 4.0.0 arşivleri macOS 15 ve sonraki sürümleri destekler. Intel Mac'lerde x64, Apple Silicon'da ARM64 kullanın. [Kurulum](../MACOS.md)
-- **FreeBSD.** Sürümün güvenilir bir kopyasındaki kurulum betiğini kullanın (FreeBSD 14.5 i386 veya 15.1 x64/ARM64). Betik arşivi doğrular, doğrulanmış 10.0.16 çalışma zamanlarını indirir ve arşivle gelen SQLite 3.55.0'ı kurar. ARM64'te sistemin TCP gönderim tamponu boyutunu koruyun. [Kurulum](../FREEBSD.md)
+- **FreeBSD.** Sürümün güvenilir bir kopyasındaki kurulum betiğini kullanın (FreeBSD 14.5-p5 i386, 14.5 powerpc64le veya 15.1 x64/ARM64). Betik arşivi doğrular, doğrulanmış 10.0.16 çalışma zamanlarını indirir ve arşivle gelen SQLite 3.55.0'ı kurar. ARM64'te sistemin TCP gönderim tamponu boyutunu koruyun. [Kurulum](../FREEBSD.md)
 
 İki test ağ geçidini yerel olarak otomatik denetlemek için [Docker Compose demosunu](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) kullanın. Üretim ağ geçitlerini ilk kez bağlarken yukarıda belirtildiği gibi parmak izlerini güvenilir bir kanal üzerinden karşılaştırıp onaylayın.
 
