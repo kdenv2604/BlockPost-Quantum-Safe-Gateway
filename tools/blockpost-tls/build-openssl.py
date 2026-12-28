@@ -12,7 +12,7 @@ import tarfile
 
 TARGETS = (
     "linux-x86_64", "linux-aarch64", "linux64-riscv64", "linux-ppc64le",
-    "BSD-x86_64", "BSD-aarch64", "BSD-x86-elf",
+    "BSD-x86_64", "BSD-aarch64", "BSD-x86-elf", "BSD-ppc64le",
     "darwin64-x86_64-cc", "darwin64-arm64-cc",
     "VC-WIN64A", "VC-WIN64-ARM",
 )

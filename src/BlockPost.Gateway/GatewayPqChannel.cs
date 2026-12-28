@@ -84,6 +84,7 @@ internal sealed class GatewayPqChannel : IAsyncDisposable
             Architecture.Arm64 => "arm64",
             Architecture.RiscV64 when OperatingSystem.IsLinux() => "riscv64",
             Architecture.Ppc64le when OperatingSystem.IsLinux() => "ppc64le",
+            Architecture.Ppc64le when OperatingSystem.IsFreeBSD() => "powerpc64le",
             _ => throw new PlatformNotSupportedException("Нет помощника Gateway для архитектуры процесса.")
         };
         string platform = OperatingSystem.IsFreeBSD() ? "freebsd" :

@@ -45,22 +45,23 @@ WSS принимает только `GET /blockpost/v1/tunnel` с HTTP/1.1 WebSo
 
 ## Сборка и развёртывание
 
-Выберите подписанный архив для своей ОС и архитектуры в [выпуске 4.0.0](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0). Перед распаковкой проверьте обе подписи `SHA384SUMS` (ML-DSA-87 и SLH-DSA-SHAKE-256s) доверенными открытыми ключами выпуска, затем сверьте SHA-384 архива.
+Выберите подписанный архив для своей ОС и архитектуры в [выпуске 4.0.1](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1). Перед распаковкой проверьте обе подписи `SHA384SUMS` (ML-DSA-87 и SLH-DSA-SHAKE-256s) доверенными открытыми ключами выпуска, затем сверьте SHA-384 архива.
 
 Для запуска нужны .NET и ASP.NET Core Runtime версии 10.0.16 или новее и SQLite 3.54.1 или новее с поддержкой мьютексов. Архив содержит нативный помощник `BlockPost.Quic` для своей архитектуры.
 
 - **Windows x64/ARM64.** Установите обе среды выполнения и SQLite отдельно. [Установка](docs/WINDOWS.md)
-- **Linux x64/ARM64.** Требуется glibc 2.34 или новее. Для `sudo sh install.sh 4.0.0` заранее установите обе среды выполнения, SQLite, systemd и OpenSSL 3.5 или новее. Запускайте скрипт из доверенной копии репозитория. [Установка](docs/DEPLOY.md)
-- **Linux RISC-V 64.** Нашим сборкам .NET нужна glibc 2.38 или новее. Архив содержит SQLite 3.55.0; установщик использует её отдельно от системной библиотеки. Установите обе среды выполнения, systemd и OpenSSL 3.5 или новее. [Установка](docs/DEPLOY.md)
-- **macOS.** Установите обе среды выполнения и SQLite отдельно. Исправленные архивы 4.0.0 поддерживают macOS 15 и новее. Используйте x64 на Intel Mac и ARM64 на Apple Silicon. [Установка](docs/MACOS.md)
-- **FreeBSD.** Используйте штатный установщик из доверенной копии репозитория выпуска (FreeBSD 14.5 i386 или 15.1 x64/ARM64). Он проверит архив, загрузит проверенные среды выполнения 10.0.16 и установит комплектную SQLite 3.55.0. На ARM64 сохраните системный размер буфера отправки TCP. [Установка](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/366ddc1f9d1f34e24192d36b39a933f5b31a4312/docs/FREEBSD.md)
+- **Linux x64/ARM64.** Требуется glibc 2.34 или новее. Для `sudo sh install.sh 4.0.1` заранее установите обе среды выполнения, SQLite, systemd и OpenSSL 3.5 или новее. Запускайте скрипт из доверенной копии репозитория. [Установка](docs/DEPLOY.md)
+- **Linux RISC-V 64.** Нашим сборкам .NET нужна glibc 2.38 или новее. Архив содержит SQLite 3.55.0; установщик использует её отдельно от системной библиотеки. Установите обе среды выполнения, systemd и OpenSSL 3.5 или новее. [Установка](docs/LINUX-RISCV64.md)
+- **Linux ppc64le.** Отдельно установите проверенные .NET и ASP.NET Core 10.0.16. Архив включает SQLite 3.55.0. [Установка](docs/LINUX-PPC64LE.md)
+- **macOS.** Установите обе среды выполнения и SQLite отдельно. Требуется macOS 15 или новее. Используйте x64 на Intel Mac и ARM64 на Apple Silicon. [Установка](docs/MACOS.md)
+- **FreeBSD.** Используйте штатный установщик из доверенной копии репозитория выпуска (FreeBSD 14.5-p5 i386, 14.5 powerpc64le или 15.1 x64/ARM64). Он проверит архив, загрузит проверенные среды выполнения 10.0.16 и установит комплектную SQLite 3.55.0. На ARM64 сохраните системный размер буфера отправки TCP. [Установка](docs/FREEBSD.md)
 
 Для автоматической локальной проверки двух тестовых шлюзов используйте [демо Docker Compose](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md). При первом подключении рабочих шлюзов сверяйте и подтверждайте их отпечатки по доверенному каналу, как описано выше.
 
 Соберите Gateway с .NET SDK 10.0.405 или новее. Для нативного помощника используется закреплённая OpenSSL 4.1.1 со статической линковкой. [Сборка нативного помощника](tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 ```sh
-dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.0 -o ./app
+dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app
 ```
 
 [Руководство по развёртыванию](docs/DEPLOY.md) · [Лимит до 64 одновременных туннелей](docs/DEPLOY.md#gateway-capacity) · [Linux ARM64](docs/LINUX-ARM64.md) · [FreeBSD](docs/FREEBSD.md) · [Windows](docs/WINDOWS.md) · [Перенос SSH за Gateway](docs/SSH-CUTOVER.ru.md)

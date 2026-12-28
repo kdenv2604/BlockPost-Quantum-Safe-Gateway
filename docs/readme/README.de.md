@@ -35,19 +35,20 @@ Aktualisieren Sie beim Wechsel zu 4.0.0 beide Gegenstellen, stellen Sie die Tran
 
 ## Kompilieren und installieren
 
-Wählen Sie unter [Version 4.0.0](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0) das signierte Archiv für Ihr Betriebssystem und Ihre Architektur. Prüfen Sie vor dem Entpacken beide Signaturen von `SHA384SUMS` (ML-DSA-87 und SLH-DSA-SHAKE-256s) mit den vertrauenswürdigen Release-Schlüsseln und anschließend die SHA-384-Prüfsumme des Archivs.
+Wählen Sie unter [Version 4.0.1](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1) das signierte Archiv für Ihr Betriebssystem und Ihre Architektur. Prüfen Sie vor dem Entpacken beide Signaturen von `SHA384SUMS` (ML-DSA-87 und SLH-DSA-SHAKE-256s) mit den vertrauenswürdigen Release-Schlüsseln und anschließend die SHA-384-Prüfsumme des Archivs.
 
 Das Gateway benötigt die Laufzeiten für .NET und ASP.NET Core ab Version 10.0.16 sowie SQLite ab Version 3.54.1 mit Mutex-Unterstützung. Das Archiv enthält das native Hilfsprogramm `BlockPost.Quic` für die jeweilige Architektur.
 
 - **Windows x64/ARM64.** Installieren Sie beide Laufzeiten und SQLite separat. [Installation](../WINDOWS.md)
-- **Linux x64/ARM64.** Erfordert glibc ab Version 2.34. Installieren Sie vor `sudo sh install.sh 4.0.0` beide Laufzeiten, SQLite, systemd und OpenSSL ab Version 3.5. Führen Sie das Skript aus einer vertrauenswürdigen Arbeitskopie aus. [Installation](../DEPLOY.md)
-- **Linux RISC-V 64.** Unsere .NET-Builds benötigen glibc ab Version 2.38. Das Archiv enthält SQLite 3.55.0; das Installationsprogramm verwendet diese Bibliothek getrennt von der Systembibliothek. Installieren Sie beide Laufzeiten, systemd und OpenSSL ab Version 3.5. [Installation](../DEPLOY.md)
-- **macOS.** Installieren Sie beide Laufzeiten und SQLite separat. Die korrigierten Archive von 4.0.0 unterstützen macOS 15 und neuer. Verwenden Sie x64 auf Intel-Macs und ARM64 auf Apple Silicon. [Installation](../MACOS.md)
-- **FreeBSD.** Verwenden Sie das Installationsskript aus einer vertrauenswürdigen Arbeitskopie der Version (FreeBSD 14.5 i386 oder 15.1 x64/ARM64). Es prüft das Archiv, lädt die verifizierten Laufzeiten 10.0.16 herunter und installiert das mitgelieferte SQLite 3.55.0. Behalten Sie auf ARM64 die systemseitige Größe des TCP-Sendepuffers bei. [Installation](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/366ddc1f9d1f34e24192d36b39a933f5b31a4312/docs/FREEBSD.md)
+- **Linux x64/ARM64.** Erfordert glibc ab Version 2.34. Installieren Sie vor `sudo sh install.sh 4.0.1` beide Laufzeiten, SQLite, systemd und OpenSSL ab Version 3.5. Führen Sie das Skript aus einer vertrauenswürdigen Arbeitskopie aus. [Installation](../DEPLOY.md)
+- **Linux RISC-V 64.** Unsere .NET-Builds benötigen glibc ab Version 2.38. Das Archiv enthält SQLite 3.55.0; das Installationsprogramm verwendet diese Bibliothek getrennt von der Systembibliothek. Installieren Sie beide Laufzeiten, systemd und OpenSSL ab Version 3.5. [Installation](../LINUX-RISCV64.md)
+- **Linux ppc64le.** Installieren Sie die geprüften .NET- und ASP.NET Core-Laufzeiten 10.0.16 separat. Das Archiv enthält SQLite 3.55.0. [Installation](../LINUX-PPC64LE.md)
+- **macOS.** Installieren Sie beide Laufzeiten und SQLite separat. Erfordert macOS 15 oder neuer. Verwenden Sie x64 auf Intel-Macs und ARM64 auf Apple Silicon. [Installation](../MACOS.md)
+- **FreeBSD.** Verwenden Sie das Installationsskript aus einer vertrauenswürdigen Arbeitskopie der Version (FreeBSD 14.5-p5 i386, 14.5 powerpc64le oder 15.1 x64/ARM64). Es prüft das Archiv, lädt die verifizierten Laufzeiten 10.0.16 herunter und installiert das mitgelieferte SQLite 3.55.0. Behalten Sie auf ARM64 die systemseitige Größe des TCP-Sendepuffers bei. [Installation](../FREEBSD.md)
 
 Die [Docker-Compose-Demo](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) prüft zwei Test-Gateways automatisch und lokal. Vergleichen und bestätigen Sie beim ersten Verbinden produktiver Gateways deren Fingerabdrücke wie oben beschrieben über einen vertrauenswürdigen Kanal.
 
-Erstellen Sie den Gateway mit dem .NET SDK 10.0.405 oder neuer und `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.0 -o ./app`. Das native Hilfsprogramm bindet die festgelegte Version OpenSSL 4.1.1 statisch ein. Der Gateway speichert private Schlüssel in mit AES-256-GCM verschlüsselten SQLite-Einträgen. Der Schlüssel zur Entschlüsselung bleibt separat. [Natives Hilfsprogramm kompilieren](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
+Erstellen Sie den Gateway mit dem .NET SDK 10.0.405 oder neuer und `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app`. Das native Hilfsprogramm bindet die festgelegte Version OpenSSL 4.1.1 statisch ein. Der Gateway speichert private Schlüssel in mit AES-256-GCM verschlüsselten SQLite-Einträgen. Der Schlüssel zur Entschlüsselung bleibt separat. [Natives Hilfsprogramm kompilieren](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 [Installation](../DEPLOY.md) · [Bis zu 64 gleichzeitige Tunnel konfigurieren](../DEPLOY.md#gateway-capacity)
 

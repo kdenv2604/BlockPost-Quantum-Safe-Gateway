@@ -3,7 +3,7 @@
 Usage:
   sudo python3 -I -B checks/gateway-quickstart/check-full-ppc64le-installer.py \\
     --source /absolute/path/to/candidate-checkout \\
-    --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.0-linux-ppc64le.tar.gz \\
+    --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le.tar.gz \\
     --archive-sha256 <64 lowercase hex digest from the clean-build packer receipt> \\
     --runtime /opt/blockpost-dotnet/10.0.16 \\
     --output /absolute/path/to/new-private-directory
@@ -49,10 +49,11 @@ CANDIDATE_HASHES = {
     "tools/ppc64le-dotnet-runtime.json": "94ffe07b74db18ebd47f025c5ce97104acd81d6eeb1458ef7f5e48a12863c65b",
     "tools/release-verification.sh": "aa2aa6d1c5d86aeb20bb4abd0c788f066503416178798fec09e2b759db67a2bf",
 }
-BLOCK_ARCHIVE = "BlockPost-Quantum-Safe-Gateway-4.0.0-linux-ppc64le.tar.gz"
+BLOCKPOST_VERSION = "4.0.1"
+BLOCK_ARCHIVE = f"BlockPost-Quantum-Safe-Gateway-{BLOCKPOST_VERSION}-linux-ppc64le.tar.gz"
 SUMS = "SHA384SUMS"
 SCHEMES = {"slhdsa-shake-256s": "SLH-DSA-SHAKE-256s", "mldsa87": "ML-DSA-87"}
-RELEASE_PREFIX = "/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v4.0.0/"
+RELEASE_PREFIX = f"/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v{BLOCKPOST_VERSION}/"
 SYSTEM_GUARD = ("/", "/usr", "/etc", "/opt", "/var", "/run", "/boot", "/dev", "/proc", "/sys")
 REPORT = {
     "coverage": "AlmaLinux 10.3 ppc64le; manual runtime prefix; disposable HTTPS/signing fixtures",
@@ -362,7 +363,7 @@ def assert_fresh(child):
 def invoke(child, output, name, server, *, expected, error=None, extra_args=()):
     start = len(server.requests)
     started = time.monotonic()
-    command = ["chroot", str(child), "/bin/sh", "/fixture/install.sh", "4.0.0", *extra_args]
+    command = ["chroot", str(child), "/bin/sh", "/fixture/install.sh", BLOCKPOST_VERSION, *extra_args]
     process = subprocess.run(command, env=child_environment(), capture_output=True,
                              text=True, timeout=1800)
     log = output / f"{name}.log"
@@ -403,7 +404,7 @@ def verify_installed(child, archive):
                    "/usr/bin/env", f"DOTNET_ROOT={root}", "DOTNET_MULTILEVEL_LOOKUP=0",
                    host, "/opt/blockpost-gateway/BlockPost.Gateway.dll", "--version"],
                   env=child_environment())
-    if version != "4.0.0":
+    if version != BLOCKPOST_VERSION:
         raise AssertionError(f"Gateway --version under service account returned {version!r}")
     sqlite = child / "opt/blockpost-gateway/libsqlite3.so.0"
     expected_sqlite = archive_member_sha(archive, "app/libsqlite3.so.0")

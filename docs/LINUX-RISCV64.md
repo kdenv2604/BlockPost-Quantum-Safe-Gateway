@@ -1,6 +1,6 @@
 # Debian 13 RISC-V 64
 
-BlockPost Gateway 4.0.0 uses .NET and ASP.NET Core 10.0.16 or a later stable
+BlockPost Gateway 4.0.1 uses .NET and ASP.NET Core 10.0.16 or a later stable
 10.0 patch. The RISC-V archive includes the tested SQLite 3.55.0 library and
 the native transport helper. Physical RISC-V hardware has not been tested;
 the acceptance environment is Debian 13 under QEMU.
@@ -15,7 +15,7 @@ dependencies from Debian if they are missing:
 sudo apt-get update
 sudo apt-get install ca-certificates curl openssl python3 util-linux \
   libc6 libgcc-s1 libgssapi-krb5-2 libicu76 libssl3t64 libstdc++6 zlib1g
-sudo sh install.sh 4.0.0
+sudo sh install.sh 4.0.1
 ```
 
 OpenSSL 3.5 or later is required for verification. The installer refuses
@@ -87,7 +87,7 @@ runtime integration check:
 ```sh
 sudo python3 -I -B checks/gateway-quickstart/check-riscv64-runtime-install.py \
   /path/to/aspnetcore-runtime-10.0.16-linux-riscv64.tar.gz \
-  /path/to/app/BlockPost.Gateway.dll --version 4.0.0
+  /path/to/app/BlockPost.Gateway.dll --version 4.0.1
 ```
 
 The real check uses an isolated system tree in `/var/tmp`, intentionally
@@ -113,7 +113,7 @@ bash checks/gateway-quickstart/build-riscv64-release.sh \
 
 The recipe checks both release signatures and the exact SDK hashes, extracts
 the SDK into its own output directory, uses one worker, preserves source
-cleanliness, builds Gateway 4.0.0 and the native helper, runs all native CTest
+cleanliness, builds Gateway 4.0.1 and the native helper, runs all native CTest
 cases and builds SQLite from its pinned source. It creates package receipts
 and an **unsigned candidate**. Package restore uses the project's configured
 NuGet sources and a new package cache. Record the complete build log, source

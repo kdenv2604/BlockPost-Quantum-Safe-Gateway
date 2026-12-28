@@ -1,4 +1,4 @@
-BlockPost Quantum-Safe Gateway 4.0.0 — Third-party notices
+BlockPost Quantum-Safe Gateway 4.0.1 — Third-party notices
 
 RU-SAR TpmExchange
 Copyright 2026 the RU-SAR contributors.
@@ -17,9 +17,10 @@ System.ServiceProcess.ServiceController 10.0.16 are licensed under MIT.
 Their license and notices are included under dotnet/10.0.16.
 
 SQLite
-FreeBSD and Linux RISC-V 64 packages include SQLite 3.55.0, built from the
-public-domain SQLite amalgamation with SQLITE_THREADSAFE=1. Other packages use
-a host-provided SQLite library.
+FreeBSD, Linux RISC-V 64, and Linux ppc64le packages include SQLite 3.55.0,
+built from the public-domain SQLite amalgamation with SQLITE_THREADSAFE=1.
+See deploy/freebsd/SQLITE.md for the FreeBSD build information. Other packages
+use a host-provided SQLite library.
 https://sqlite.org/copyright.html
 
 .NET and ASP.NET Core runtimes

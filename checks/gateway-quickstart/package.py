@@ -1,4 +1,4 @@
-"""Package BlockPost Gateway 4.0.1 from a clean checkout and native QA outputs.
+"""Package BlockPost Gateway from a clean checkout and native QA outputs.
 
 Each build/quic/<helper> needs two adjacent files: <helper>.verification.json
 and <helper>.ctest.xml. The JSON fields are target, sourceRevision, helperSha256,
@@ -6,8 +6,13 @@ managedSha256 (BlockPost.dll and BlockPost.Gateway.dll), helperVersion (full
 --version stdout), opensslProvenance (blockpost-openssl-provenance.json contents)
 and ctestSha256 (SHA-256 of ctest --output-junit output). Capture these on the
 target from the exact clean build and binaries used for the native checks.
+
 For linux-riscv64 and linux-ppc64le, also provide build/sqlite/<target>/libsqlite3.so.0
 and the tested SQLite hash, version and source SHA3-256 in the helper receipt.
+
+FreeBSD packages include the verified SQLite library from build/sqlite/<target>/.
+The historical 4.0.0 release add-on used the application and helper from
+15c6a93a and deployment files from a separate clean packaging revision.
 """
 
 import argparse
@@ -27,6 +32,7 @@ from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
 RELEASE_VERSION = "4.0.1"
+FREEBSD_ADDON_VERSION = "4.0.0"
 TLS_PROFILE = "blockpost-pq-tls13-v4"
 GO_BUILD_INFO = b"\xff Go buildinf:"
 MANAGED_ASSEMBLIES = ("BlockPost.dll", "BlockPost.Gateway.dll")
@@ -55,6 +61,7 @@ TARGETS = {
     "freebsd-i386": Target("freebsd-386", "BSD-x86-elf", 0x03, 1, 9),
     "freebsd-x64": Target("freebsd-amd64", "BSD-x86_64", 0x3E, 2, 9),
     "freebsd-arm64": Target("freebsd-arm64", "BSD-aarch64", 0xB7, 2, 9),
+    "freebsd-powerpc64le": Target("freebsd-powerpc64le", "BSD-ppc64le", 0x15, 2, 9),
     "windows-x64": Target("windows-amd64.exe", "VC-WIN64A", 0x8664),
     "windows-arm64": Target("windows-arm64.exe", "VC-WIN64-ARM", 0xAA64),
     "macos-x64": Target("darwin-amd64", "darwin64-x86_64-cc", 0x01000007),
@@ -69,6 +76,39 @@ BUNDLED_SQLITE_TARGETS = {"linux-riscv64", "linux-ppc64le"}
 SQLITE_SOURCE = json.loads(Path(__file__).with_name("sqlite-source.json").read_text(encoding="utf-8"))
 DOCS = ("DEPLOY.md", "FREEBSD.md", "LINUX-ARM64.md", "LINUX-RISCV64.md", "LINUX-PPC64LE.md", "MACOS.md", "WINDOWS.md", "protocol.md", "THIRD-PARTY.md",
         "SSH-CUTOVER.md", "SSH-CUTOVER.ru.md")
+FREEBSD_EXECUTABLES = (
+    "deploy/freebsd/blockpost_gateway",
+    "deploy/freebsd/install-runtime.sh",
+    "deploy/freebsd/run-gateway.sh",
+)
+FREEBSD_DEPLOY_FILES = FREEBSD_EXECUTABLES + (
+    "deploy/freebsd/RUNTIME.md",
+    "deploy/freebsd/direct.json.example",
+    "deploy/freebsd/exchange.json.example",
+    "deploy/freebsd/outbound.json.example",
+    "deploy/freebsd/trust.json.example",
+)
+FREEBSD_RELEASE_SOURCE = "15c6a93a99ddf7e35612f86430d744406df0602b"
+# Опубликованный потомок 15c6a93a добавляет только открытые ключи проверки выпуска.
+FREEBSD_RELEASE_PACKAGING_BASE = "d6d38ed8de83d47ceaad6ef550f936d86082a36f"
+FREEBSD_RELEASE_APP_MANIFEST_SHA256 = "0f501e464c23c201fc24b1e8d348f2f7de2e1638eba02be0ae05ca84302c3817"
+FREEBSD_RELEASE_HELPER_SHA256 = {
+    "freebsd-i386": "158ff930583c6a2f885482e35e759466cdd799c8be9726906f69b37d369e5d92",
+    "freebsd-x64": "e5d3e4ea1cb2afd1abdfa88362725ce2d29444bdf03c48113365eee84b896109",
+    "freebsd-arm64": "8659007e4fee149febe9399ccd0237cd75edb4e6ab95b1529df7043dc409fbde",
+}
+FREEBSD_SQLITE_VERSION = "3.55.0"
+FREEBSD_SQLITE_PATH = "deploy/freebsd/libsqlite3.so.0"
+FREEBSD_SQLITE_NOTICE = "deploy/freebsd/SQLITE.md"
+FREEBSD_SQLITE_SHA256 = {
+    "freebsd-powerpc64le": "60239f272e9105e46da10936ba15cd3a983b281f6389c1acb219555619b44385",
+    "freebsd-i386": "00d08faaab214fc78594e0fa0baa36c6b36cea0cff459455580babc0b2e3187c",
+    "freebsd-x64": "fdc6037b17265da262ee22d50cc85ea94dceaf6badce9217c8ba6d2d35a6d196",
+    "freebsd-arm64": "0695ae72b797c469172db401d1785fe7d8e0890f27c14ce06887e45f4b822b85",
+}
+FREEBSD_RELEASE_PACKAGING_FILES = frozenset(FREEBSD_DEPLOY_FILES + (
+    FREEBSD_SQLITE_NOTICE, "checks/gateway-quickstart/package.py", "docs/FREEBSD.md", "install-freebsd.sh",
+))
 LEGACY_API = (b"SealRequest", b"ImportRecipientKey", b"VaultExchangeKeyStore", b"ServerExchangeKeyStore",
               b"GatewayIntroductionClient", b"GatewayOutboundHandshake")
 
@@ -90,6 +130,15 @@ def pe_machine(data):
     return struct.unpack_from("<H", data, pe + 4)[0]
 
 
+def matches_elf(data, architecture, allowed_types):
+    minimum = 52 if architecture.elf_class == 1 else 64
+    expected = b"\x7fELF" + bytes((architecture.elf_class, 1, 1, architecture.elf_osabi))
+    if len(data) < minimum or data[:8] != expected:
+        return False
+    file_type, machine, version = struct.unpack_from("<HHI", data, 16)
+    return file_type in allowed_types and machine == architecture.machine and version == 1
+
+
 def verify_helper(target, data, revision):
     architecture = TARGETS[target]
     if GO_BUILD_INFO in data or b"github.com/quic-go/quic-go" in data:
@@ -101,11 +150,7 @@ def verify_helper(target, data, revision):
         matches = (len(data) >= 32 and data[:4] == b"\xcf\xfa\xed\xfe"
                    and struct.unpack_from("<I4xI", data, 4) == (architecture.machine, 2))
     else:
-        minimum = 52 if architecture.elf_class == 1 else 64
-        expected = b"\x7fELF" + bytes((architecture.elf_class, 1, 1, architecture.elf_osabi))
-        matches = (len(data) >= minimum and data[:8] == expected
-                   and struct.unpack_from("<HHI", data, 16) in (
-                       (2, architecture.machine, 1), (3, architecture.machine, 1)))
+        matches = matches_elf(data, architecture, (2, 3))
     if not matches:
         raise ValueError(f"Incorrect native executable architecture: {target}")
     if revision.encode("ascii") + b"\0" not in data or TLS_PROFILE.encode("ascii") not in data:
@@ -123,14 +168,38 @@ def verify_bundled_sqlite(target, data, report):
         raise ValueError("The tested SQLite receipt does not match the bundled library and pinned source")
 
 
-def clean_source_revision():
-    def git(*args):
-        return subprocess.check_output(("git", "--no-optional-locks", *args), cwd=ROOT, text=True).strip()
+def verify_freebsd_sqlite(target, data):
+    # Проверенный SQLite собран как FreeBSD ET_DYN. Привязка SHA сохраняет версию и флаги родной сборки.
+    if target not in FREEBSD_SQLITE_SHA256 or not matches_elf(data, TARGETS[target], (3,)):
+        raise ValueError(f"Incorrect SQLite shared library architecture or ABI: {target}")
+    checksum = digest(data)
+    if checksum != FREEBSD_SQLITE_SHA256[target] or FREEBSD_SQLITE_VERSION.encode("ascii") + b"\0" not in data:
+        raise ValueError(f"SQLite does not match the tested {FREEBSD_SQLITE_VERSION} library: {target}")
+    return checksum
 
+
+def git(*args, binary=False):
+    output = subprocess.check_output(("git", "--no-optional-locks", *args), cwd=ROOT, text=not binary)
+    return output if binary else output.strip()
+
+
+def clean_source_revision():
     revision = git("rev-parse", "--verify", "HEAD")
     if not re.fullmatch(r"[0-9a-f]{40}", revision) or git("status", "--porcelain", "--untracked-files=normal"):
-        raise ValueError("Packaging requires a clean checkout at the tested source revision")
+        raise ValueError("Packaging requires a clean checkout")
     return revision
+
+
+def verify_freebsd_release_packaging(packaging_revision):
+    if (packaging_revision == FREEBSD_RELEASE_PACKAGING_BASE
+            or git("merge-base", FREEBSD_RELEASE_PACKAGING_BASE,
+                   packaging_revision) != FREEBSD_RELEASE_PACKAGING_BASE):
+        raise ValueError("The FreeBSD release add-on requires a packaging commit based on the tested source")
+    changed = git("diff", "--no-ext-diff", "--no-renames", "--name-only", "-z",
+                  FREEBSD_RELEASE_PACKAGING_BASE, packaging_revision, "--").split("\0")
+    unexpected = set(filter(None, changed)) - FREEBSD_RELEASE_PACKAGING_FILES
+    if unexpected:
+        raise ValueError(f"Changes outside the FreeBSD packaging overlay: {', '.join(sorted(unexpected))}")
 
 
 def verify_ctest(xml, target):
@@ -188,6 +257,12 @@ def application_files(directory):
     return app
 
 
+def application_manifest_sha256(app):
+    # Include every staged file so extra or modified runtime assets fail even if the two main DLLs match.
+    manifest = {name: digest(body) for name, body in app.items()}
+    return digest(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("ascii"))
+
+
 def common_files(openssl_version):
     files = {path: (ROOT / path).read_bytes() for path in ("README.md", "LICENSE", "SECURITY.md")}
     paths = [ROOT / "docs" / name for name in DOCS]
@@ -196,13 +271,35 @@ def common_files(openssl_version):
     paths.extend((ROOT / "deploy/gateway").rglob("*"))
     for path in paths:
         relative = path.relative_to(ROOT)
-        legacy_license = relative.parts[:2] in (("licenses", "Go"), ("licenses", "quic-go"))
+        legacy_license = (relative.parts[:2] in (("licenses", "Go"), ("licenses", "quic-go"))
+                          or relative.as_posix() == "licenses/THIRD-PARTY-NOTICES.txt")
         if (path.is_file() and "nginx" not in relative.parts and relative.name != "CIRCL-LICENSE.txt"
                 and not legacy_license):
             files[relative.as_posix()] = path.read_bytes()
     if f"licenses/OpenSSL/{openssl_version}/LICENSE.txt" not in files:
         raise ValueError(f"Missing license for OpenSSL {openssl_version}")
     return files
+
+
+def freebsd_deploy_files(packaging_revision):
+    # Archive committed bytes so ignored files and checkout line endings cannot change the deployment.
+    names = FREEBSD_DEPLOY_FILES + ("docs/FREEBSD.md", FREEBSD_SQLITE_NOTICE)
+    tree = git("ls-tree", "-r", "-z", packaging_revision, "--", *names)
+    regular_paths = set()
+    for entry in filter(None, tree.split("\0")):
+        metadata, name = entry.split("\t", 1)
+        mode, kind, _ = metadata.split()
+        if kind == "blob" and mode in ("100644", "100755"):
+            regular_paths.add(name)
+    missing = set(names) - regular_paths
+    if missing:
+        raise ValueError(f"Missing regular FreeBSD deployment files in the packaging revision: {', '.join(sorted(missing))}")
+    return {name: git("cat-file", "blob", f"{packaging_revision}:{name}", binary=True) for name in names}
+
+
+def archive_mode(name):
+    executable = name in FREEBSD_EXECUTABLES or name.endswith(("/BlockPost.Quic", "/blockpost-ssh-cutover"))
+    return 0o755 if executable else 0o644
 
 
 def write(path, files):
@@ -218,24 +315,19 @@ def write(path, files):
                 for name, body in sorted(files.items()):
                     entry = tarfile.TarInfo(name)
                     entry.size = len(body)
-                    entry.mode = 0o755 if name.endswith(("/BlockPost.Quic", "/blockpost-ssh-cutover")) else 0o644
+                    entry.mode = archive_mode(name)
                     archive.addfile(entry, io.BytesIO(body))
         with tarfile.open(path) as archive:
             archive_members = archive.getmembers()
             for entry in archive_members:
-                if entry.name.endswith("/BlockPost.Quic") and entry.mode != 0o755:
-                    raise ValueError(f"Non-executable helper in {path.name}")
+                if entry.mode != archive_mode(entry.name):
+                    raise ValueError(f"Incorrect mode for {entry.name} in {path.name}")
             actual = {entry.name: archive.extractfile(entry).read() for entry in archive_members}
     if actual != files:
         raise ValueError(f"Archive verification failed: {path.name}")
 
 
-def package(version, build, output, platform=None):
-    if version != RELEASE_VERSION:
-        raise ValueError(f"Expected BlockPost {RELEASE_VERSION}")
-    revision = clean_source_revision()
-    lock = json.loads(OPENSSL_LOCK.read_bytes())
-    targets = (platform,) if platform is not None else tuple(TARGETS)
+def prepare_targets(version, build, targets, revision, lock, freebsd_release_addon):
     apps = {}
     prepared = []
     for target in targets:
@@ -244,12 +336,16 @@ def package(version, build, output, platform=None):
             app_directory = "unix-app" if windows is None else windows.replace("windows-", "win-") + "-app"
             files = application_files(build / app_directory)
             check_application_files(files, version, windows)
+            if freebsd_release_addon and application_manifest_sha256(files) != FREEBSD_RELEASE_APP_MANIFEST_SHA256:
+                raise ValueError("The FreeBSD release add-on requires the exact tested portable application")
             apps[windows] = files
         app = apps[windows]
         managed_hashes = {assembly: digest(app[f"app/{assembly}"]) for assembly in MANAGED_ASSEMBLIES}
         helper = build / "quic" / TARGETS[target].helper
         data = helper.read_bytes()
         helper_hash = digest(data)
+        if freebsd_release_addon and helper_hash != FREEBSD_RELEASE_HELPER_SHA256[target]:
+            raise ValueError(f"The FreeBSD release add-on requires the exact tested native helper: {target}")
         verify_helper(target, data, revision)
         report = json.loads(helper.with_name(helper.name + ".verification.json").read_bytes())
         xml = helper.with_name(helper.name + ".ctest.xml").read_bytes()
@@ -259,14 +355,40 @@ def package(version, build, output, platform=None):
             sqlite = (build / "sqlite" / target / "libsqlite3.so.0").read_bytes()
             verify_bundled_sqlite(target, sqlite, report)
         prepared.append((target, windows, app, data, helper_hash, managed_hashes, report["ctestSha256"], sqlite))
+    return prepared
+
+
+def package(version, build, output, platform=None, freebsd_release_addon=False):
+    expected_version = FREEBSD_ADDON_VERSION if freebsd_release_addon else RELEASE_VERSION
+    if version != expected_version:
+        raise ValueError(f"Expected BlockPost {expected_version}")
+    if freebsd_release_addon and platform not in FREEBSD_RELEASE_HELPER_SHA256:
+        raise ValueError("The FreeBSD release add-on requires an explicit FreeBSD platform")
+    packaging_revision = clean_source_revision()
+    revision = packaging_revision
+    if freebsd_release_addon:
+        verify_freebsd_release_packaging(packaging_revision)
+        revision = FREEBSD_RELEASE_SOURCE
+    lock = json.loads(OPENSSL_LOCK.read_bytes())
+    targets = (platform,) if platform is not None else tuple(TARGETS)
+    sqlite_by_target = {}
+    for target in targets:
+        if target in FREEBSD_SQLITE_SHA256:
+            data = (build / "sqlite" / target / Path(FREEBSD_SQLITE_PATH).name).read_bytes()
+            sqlite_by_target[target] = (data, verify_freebsd_sqlite(target, data))
+    prepared = prepare_targets(version, build, targets, revision, lock, freebsd_release_addon)
 
     receipt = []
     static = common_files(lock["version"])
-    if clean_source_revision() != revision:
-        raise ValueError("The source revision changed while preparing the package")
+    freebsd_files = freebsd_deploy_files(packaging_revision) if sqlite_by_target else {}
+    if clean_source_revision() != packaging_revision:
+        raise ValueError("The packaging revision changed while preparing the package")
     output.mkdir()
     for target, windows, app, data, helper_hash, managed_hashes, ctest_hash, sqlite in prepared:
         files = static | app
+        if target in sqlite_by_target:
+            files.update(freebsd_files)
+            files[FREEBSD_SQLITE_PATH] = sqlite_by_target[target][0]
         name = "app/quic/BlockPost.Quic.exe" if windows else f"app/quic/{target}/BlockPost.Quic"
         files[name] = data
         if sqlite is not None:
@@ -286,10 +408,18 @@ def package(version, build, output, platform=None):
         archive_bytes = archive.read_bytes()
         checksum = digest(archive_bytes)
         (output / (archive.name + ".sha256")).write_text(f"{checksum}  {archive.name}\n", encoding="ascii", newline="\n")
-        receipt.append({"archive": archive.name, "target": target, "sourceRevision": revision, "sha256": checksum,
-                        "sha384": hashlib.sha384(archive_bytes).hexdigest(), "helperSha256": {target: helper_hash},
-                        "managedSha256": managed_hashes, "gatewaySha256": managed_hashes["BlockPost.Gateway.dll"],
-                        "ctestSha256": ctest_hash, **({"sqliteSha256": digest(sqlite)} if sqlite is not None else {})})
+        entry = {"archive": archive.name, "target": target, "sourceRevision": revision, "sha256": checksum,
+                 "sha384": hashlib.sha384(archive_bytes).hexdigest(), "helperSha256": {target: helper_hash},
+                 "managedSha256": managed_hashes, "gatewaySha256": managed_hashes["BlockPost.Gateway.dll"],
+                 "ctestSha256": ctest_hash}
+        if sqlite is not None:
+            entry["sqliteSha256"] = digest(sqlite)
+        if target in sqlite_by_target:
+            entry["packagingRevision"] = packaging_revision
+            entry["applicationManifestSha256"] = application_manifest_sha256(app)
+            entry["sqliteSha256"] = sqlite_by_target[target][1]
+            entry["sqliteVersion"] = FREEBSD_SQLITE_VERSION
+        receipt.append(entry)
         print(f"PASS {archive.name} {checksum}", flush=True)
     (output / "verification.json").write_text(json.dumps(receipt, indent=2) + "\n", encoding="utf-8")
 
@@ -300,7 +430,12 @@ if __name__ == "__main__":
     parser.add_argument("build", type=Path)
     parser.add_argument("output", type=Path)
     parser.add_argument("--platform", choices=sorted(TARGETS))
+    parser.add_argument("--freebsd-release-addon", action="store_true",
+                        help="use the already tested 4.0.0 binaries with the FreeBSD deployment overlay")
     args = parser.parse_args()
-    if args.version != RELEASE_VERSION:
-        parser.error(f"Expected BlockPost {RELEASE_VERSION}")
-    package(args.version, args.build.resolve(strict=True), args.output, args.platform)
+    expected_version = FREEBSD_ADDON_VERSION if args.freebsd_release_addon else RELEASE_VERSION
+    if args.version != expected_version:
+        parser.error(f"Expected BlockPost {expected_version}")
+    if args.freebsd_release_addon and args.platform not in FREEBSD_RELEASE_HELPER_SHA256:
+        parser.error("--freebsd-release-addon requires --platform with a FreeBSD target")
+    package(args.version, args.build.resolve(strict=True), args.output, args.platform, args.freebsd_release_addon)

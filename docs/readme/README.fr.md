@@ -35,19 +35,20 @@ Pour passer à la version 4.0.0, mettez à jour les deux pairs, réémettez leur
 
 ## Compiler et déployer
 
-Choisissez l’archive signée correspondant à votre système et à votre architecture dans la [version 4.0.0](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0). Avant l’extraction, vérifiez les deux signatures de `SHA384SUMS` (ML-DSA-87 et SLH-DSA-SHAKE-256s) à l’aide des clés de confiance de la version, puis vérifiez la somme SHA-384 de l’archive.
+Choisissez l’archive signée correspondant à votre système et à votre architecture dans la [version 4.0.1](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1). Avant l’extraction, vérifiez les deux signatures de `SHA384SUMS` (ML-DSA-87 et SLH-DSA-SHAKE-256s) à l’aide des clés de confiance de la version, puis vérifiez la somme SHA-384 de l’archive.
 
 La passerelle requiert les environnements d’exécution .NET et ASP.NET Core à partir de la version 10.0.16 et SQLite 3.54.1 ou ultérieur avec prise en charge des mutex. L’archive contient l’utilitaire natif `BlockPost.Quic` pour l’architecture correspondante.
 
 - **Windows x64/ARM64.** Installez séparément les deux environnements d’exécution et SQLite. [Installation](../WINDOWS.md)
-- **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.0`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md)
-- **Linux RISC-V 64.** Nos builds .NET nécessitent glibc 2.38 ou ultérieur. L’archive contient SQLite 3.55.0, utilisée par le programme d’installation séparément de la bibliothèque système. Installez les deux environnements d’exécution, systemd et OpenSSL 3.5 ou ultérieur. [Installation](../DEPLOY.md)
-- **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Les archives corrigées de la version 4.0.0 prennent en charge macOS 15 et les versions ultérieures. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)
-- **FreeBSD.** Utilisez le script d’installation d’une copie de confiance de la version (FreeBSD 14.5 i386 ou 15.1 x64/ARM64). Il vérifie l’archive, télécharge les environnements vérifiés 10.0.16 et installe SQLite 3.55.0 fourni avec l’archive. Sur ARM64, conservez la taille du tampon d’envoi TCP définie par le système. [Installation](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/366ddc1f9d1f34e24192d36b39a933f5b31a4312/docs/FREEBSD.md)
+- **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.1`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md)
+- **Linux RISC-V 64.** Nos builds .NET nécessitent glibc 2.38 ou ultérieur. L’archive contient SQLite 3.55.0, utilisée par le programme d’installation séparément de la bibliothèque système. Installez les deux environnements d’exécution, systemd et OpenSSL 3.5 ou ultérieur. [Installation](../LINUX-RISCV64.md)
+- **Linux ppc64le.** Installez séparément les environnements vérifiés .NET et ASP.NET Core 10.0.16. L’archive contient SQLite 3.55.0. [Installation](../LINUX-PPC64LE.md)
+- **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Nécessite macOS 15 ou une version ultérieure. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)
+- **FreeBSD.** Utilisez le script d’installation d’une copie de confiance de la version (FreeBSD 14.5-p5 i386, 14.5 powerpc64le ou 15.1 x64/ARM64). Il vérifie l’archive, télécharge les environnements vérifiés 10.0.16 et installe SQLite 3.55.0 fourni avec l’archive. Sur ARM64, conservez la taille du tampon d’envoi TCP définie par le système. [Installation](../FREEBSD.md)
 
 La [démo Docker Compose](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) vérifie automatiquement deux passerelles de test en local. Lors de la première connexion entre deux passerelles de production, comparez et validez leurs empreintes par un canal de confiance, comme indiqué ci-dessus.
 
-Compilez la passerelle avec le SDK .NET 10.0.405 ou ultérieur et `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.0 -o ./app`. L’utilitaire natif lie statiquement la version OpenSSL 4.1.1 fixée par le projet. La passerelle chiffre ses clés privées dans SQLite avec AES-256-GCM et conserve séparément la clé de déchiffrement. [Compiler l’utilitaire natif](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
+Compilez la passerelle avec le SDK .NET 10.0.405 ou ultérieur et `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app`. L’utilitaire natif lie statiquement la version OpenSSL 4.1.1 fixée par le projet. La passerelle chiffre ses clés privées dans SQLite avec AES-256-GCM et conserve séparément la clé de déchiffrement. [Compiler l’utilitaire natif](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 
 [Guide de déploiement](../DEPLOY.md) · [Configurer jusqu’à 64 tunnels simultanés](../DEPLOY.md#gateway-capacity)
 

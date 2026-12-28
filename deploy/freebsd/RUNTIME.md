@@ -1,0 +1,25 @@
+# .NET и ASP.NET Core 10.0.16 для BlockPost на FreeBSD
+
+Штатный FreeBSD-установщик BlockPost сам выбирает рантаймы и подготавливает отдельный каталог для службы. Для установки только рантаймов запустите скрипт из распакованного архива BlockPost и укажите новый абсолютный префикс.
+
+```sh
+sh deploy/freebsd/install-runtime.sh /usr/local/libexec/blockpost-dotnet-10.0.16
+```
+
+Для скачивания нужен `curl`. Скрипт проверяет закреплённые SHA‑256 каждого архива и наличие обоих рантаймов в распакованном каталоге. На powerpc64le запускайте `<префикс>/dotnet`: обёртка подключает библиотеки из архива зависимостей r4. На остальных архитектурах используйте `<префикс>/runtime/dotnet`.
+
+| Система | Файлы из общего релиза |
+|---|---|
+| FreeBSD 14.5-p5 i386 | `dotnet-runtime-10.0.16-freebsd-14.5-p5-i386-r3.tar.gz` и `aspnetcore-runtime-10.0.16-freebsd-14-i386-r3.tar.gz` |
+| FreeBSD 15.1 x64 | `dotnet-and-aspnetcore-runtime-10.0.16-freebsd-x64-r3.tar.gz` |
+| FreeBSD 15.1 ARM64 | `dotnet-and-aspnetcore-runtime-10.0.16-freebsd-arm64-r3.tar.gz` |
+| FreeBSD 14.5 powerpc64le | `dotnet-runtime-10.0.16-freebsd-ppc64le-r4.tar.gz`, `aspnetcore-runtime-10.0.16-freebsd-ppc64le-r4.tar.gz` и `dotnet-runtime-deps-10.0.16-freebsd-ppc64le-r4.tar.gz` |
+
+Для офлайн-установки скачайте нужные файлы и передайте их каталог. [Релиз рантаймов .NET 10.0.16](https://github.com/kdenv2604/runtime/releases/tag/freebsd-v10.0.16)
+
+```sh
+sh deploy/freebsd/install-runtime.sh /usr/local/libexec/blockpost-dotnet-10.0.16 \
+    --from-directory /path/to/archives
+```
+
+При ручной установке рантаймов x64 или ARM64 установите `icu`, `krb5` и пакет `libunwind-devel` из подписанного репозитория FreeBSD Latest. Он содержит `libunwind.so.11`, а inotify доступен через libc FreeBSD 15. Для i386 выполните `pkg install icu krb5 libinotify libunwind`. SQLite входит в архив BlockPost и устанавливается рядом со шлюзом. [Установка BlockPost](../../docs/FREEBSD.md)

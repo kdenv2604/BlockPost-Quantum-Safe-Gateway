@@ -1,6 +1,8 @@
 # BlockPost Gateway на macOS
 
-**Требования исправленных архивов 4.0.0.** На Intel Mac используйте `*-macos-x64.tar.gz`, на Apple Silicon — `*-macos-arm64.tar.gz`. Оба исправленных помощника поддерживают macOS 15 и новее. У ранних архивов 4.0.0 нативный помощник требует macOS 27. Сверьте архив с актуальным подписанным манифестом. [Подписанный выпуск](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.0)
+Для BlockPost 4.0.1 нужна macOS 15 или новее. Для Intel Mac выберите `*-macos-x64.tar.gz`, для Apple Silicon — `*-macos-arm64.tar.gz`. Сверьте архив с подписанным манифестом выпуска. [BlockPost 4.0.1](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/tag/v4.0.1)
+
+Нативные помощники из ранних архивов 4.0.0 требовали macOS 27. Исправленные архивы 4.0.0 поддерживают macOS 15 и новее.
 
 Подготовьте .NET и ASP.NET Core Runtime 10.0.16 или новее той же архитектуры, что и помощник. Команда `dotnet --list-runtimes` должна показать обе среды версии 10.0.16 или новее. Для SQLite 3.54.1 или новее нужен физический файл библиотеки с поддержкой мьютексов. Получите его абсолютный путь через `realpath` и укажите в `sqliteLibrary`.
 

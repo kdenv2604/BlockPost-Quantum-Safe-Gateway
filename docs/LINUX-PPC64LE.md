@@ -1,8 +1,8 @@
 # Linux PowerPC 64 little endian
 
-The initial target is stable AlmaLinux 10.3 `ppc64le` under QEMU POWER9
-emulation. Gateway remains version 4.0.0. Release acceptance requires actual
-execution in that guest; a successful managed cross-build alone is insufficient.
+Initial Gateway 4.0.0 work targeted stable AlmaLinux 10.3 `ppc64le` under QEMU
+POWER9 emulation. Release acceptance for 4.0.1 requires execution in that guest,
+including native CTest and the installer and interoperability checks below.
 
 Gateway needs stable .NET and ASP.NET Core 10.0 frameworks. Preview releases
 and patches older than 10.0.16 do not satisfy that requirement. Current
@@ -76,10 +76,10 @@ is 11.0.1.
 
 ## Gateway installation
 
-Install the signed Gateway 4.0.0 release with the validated host path:
+Install the signed Gateway 4.0.1 archive with the validated host path.
 
 ```sh
-sudo sh install.sh 4.0.0 --dotnet /opt/blockpost-dotnet/10.0.16/dotnet
+sudo sh install.sh 4.0.1 --dotnet /opt/blockpost-dotnet/10.0.16/dotnet
 ```
 
 `--dotnet` is required on PowerPC 64 LE and is rejected on other
@@ -102,7 +102,7 @@ existing manually installed fixed runtime on PowerPC; automatic
 community-runtime installation remains specific to Debian 13 RISC-V 64.
 
 The platform-neutral managed application is published with the official
-.NET SDK 10.0.405 or later, version 4.0.0 and `UseAppHost=false`. Native
+.NET SDK 10.0.405 or later, version 4.0.1 and `UseAppHost=false`. Native
 OpenSSL, the helper and SQLite are built inside the PowerPC guest. The SDK
 minimum, runtime minimum, signature checks and protocol checks remain enabled.
 
@@ -128,7 +128,7 @@ Package the accepted native and managed outputs with:
 
 ```sh
 python3 -I -B checks/gateway-quickstart/package.py \
-  4.0.0 /path/to/build /path/to/new-output --platform linux-ppc64le
+  4.0.1 /path/to/build /path/to/new-output --platform linux-ppc64le
 ```
 
 The build tree must contain `unix-app`, `quic/linux-ppc64le` with its exact
@@ -169,7 +169,7 @@ do not edit a checksum into the test source. For example:
 ```sh
 sudo python3 -I -B checks/gateway-quickstart/check-full-ppc64le-installer.py \
   --source /absolute/path/to/clean-checkout \
-  --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.0-linux-ppc64le.tar.gz \
+  --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le.tar.gz \
   --archive-sha256 EXPECTED_SHA256_FROM_PACKER_RECEIPT \
   --runtime /opt/blockpost-dotnet/10.0.16 \
   --output /opt/blockpost-installer-qa-new

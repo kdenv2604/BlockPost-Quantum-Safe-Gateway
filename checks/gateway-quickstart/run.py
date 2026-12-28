@@ -381,7 +381,7 @@ def check_pending(gateway, partner, *directions):
                for row in rows), rows
 
 
-def run(args):
+def run(args, *, peer_args=None):
     version = command(args.openssl, "version")
     release = re.match(r"OpenSSL (\d+)\.(\d+)\.", version)
     if release is None or tuple(map(int, release.groups())) < (3, 5):
@@ -394,7 +394,7 @@ def run(args):
         first_backend, second_backend = (cleanup.enter_context(Backend()) for _ in range(2))
         ports = reserve_ports(9)
         first = Gateway(root / "a", args, first_backend, "route-a", ports[:3])
-        second = Gateway(root / "b", args, second_backend, "route-b", ports[3:6])
+        second = Gateway(root / "b", args if peer_args is None else peer_args, second_backend, "route-b", ports[3:6])
         for gateway in (first, second):
             status = gateway.call("identity", "status")
             assert status.count("state=unrooted") == 2 and "rotateAfterDays=14 lifetimeDays=21" in status, status
