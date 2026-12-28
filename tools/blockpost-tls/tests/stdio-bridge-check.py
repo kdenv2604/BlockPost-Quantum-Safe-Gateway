@@ -64,6 +64,13 @@ def check_abort(executable, mode):
                 child.kill()
 
 
+def check_large_reply(executable):
+    result = subprocess.run([executable, "large-reply"], input=HEADER + PAYLOAD,
+                            capture_output=True, timeout=8, check=True)
+    assert result.stdout == bytes(range(256)) * 1024
+    assert result.stderr == MARKER
+
+
 def main(executable):
     check_receive_first(executable)
     print("PASS stdio authenticated output EOF while input is still open")
@@ -71,6 +78,10 @@ def main(executable):
     print("PASS stdio delayed binary reply after input EOF")
     check_send_first(executable, "carrier-eof", b"")
     print("PASS stdio ordinary carrier EOF without inner control marker")
+    check_large_reply(executable)
+    print("PASS stdio drained the complete large reply after input EOF")
+    check_abort(executable, "unverified-eof")
+    print("PASS stdio rejected output EOF without authenticated close_notify")
     check_abort(executable, "abort")
     check_abort(executable, "abort-backpressure")
     print("PASS stdio abort with blocked input and with stdout backpressure")

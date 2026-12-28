@@ -120,7 +120,7 @@ jobs:
           $ErrorActionPreference = 'Stop'
           $PSNativeCommandUseErrorActionPreference = $true
           $output = Join-Path $env:RUNNER_TEMP 'gateway-app'
-          dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:Version=4.0.0 -p:BlockPostGatewayOnly=true -p:UseAppHost=false --self-contained false --artifacts-path "$env:RUNNER_TEMP/gateway-build" -o $output
+          dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:Version=4.0.1 -p:BlockPostGatewayOnly=true -p:UseAppHost=false --self-contained false --artifacts-path "$env:RUNNER_TEMP/gateway-build" -o $output
           $app = Join-Path $output 'BlockPost.Gateway.dll'
           "BLOCKPOST_TEST_APP=$app" >> $env:GITHUB_ENV
           foreach ($transport in @('', '--wss', '--quic')) {

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: MIT
 cmake_minimum_required(VERSION 3.25)
-project(BlockPostTls VERSION 4.0.0 LANGUAGES C)
+project(BlockPostTls VERSION 4.0.1 LANGUAGES C)
 
 include(CTest)
 include(CheckPIESupported)

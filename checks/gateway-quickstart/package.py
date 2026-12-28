@@ -1,4 +1,4 @@
-"""Package BlockPost Gateway 4.0.0 from a clean checkout and native QA outputs.
+"""Package BlockPost Gateway 4.0.1 from a clean checkout and native QA outputs.
 
 Each build/quic/<helper> needs two adjacent files: <helper>.verification.json
 and <helper>.ctest.xml. The JSON fields are target, sourceRevision, helperSha256,
@@ -26,7 +26,7 @@ from typing import NamedTuple
 
 
 ROOT = Path(__file__).resolve().parents[2]
-RELEASE_VERSION = "4.0.0"
+RELEASE_VERSION = "4.0.1"
 TLS_PROFILE = "blockpost-pq-tls13-v4"
 GO_BUILD_INFO = b"\xff Go buildinf:"
 MANAGED_ASSEMBLIES = ("BlockPost.dll", "BlockPost.Gateway.dll")

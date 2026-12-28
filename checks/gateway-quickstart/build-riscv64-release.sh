@@ -45,10 +45,10 @@ dotnet --info > "$output/verification/dotnet-info.txt"
 
 cd "$repo"
 sh -n install.sh tools/release-verification.sh
-dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:Version=4.0.0 \
+dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:Version=4.0.1 \
     -p:BlockPostGatewayOnly=true -p:UseAppHost=false --self-contained false \
     --artifacts-path "$output/managed-artifacts" -o "$output/build/unix-app" -m:1
-[[ $(dotnet "$output/build/unix-app/BlockPost.Gateway.dll" --version) == 4.0.0 ]] || fail 'incorrect Gateway version'
+[[ $(dotnet "$output/build/unix-app/BlockPost.Gateway.dll" --version) == 4.0.1 ]] || fail 'incorrect Gateway version'
 cmake -S tools/blockpost-tls -B "$output/native" -DCMAKE_BUILD_TYPE=Release \
     "-DBLOCKPOST_OPENSSL_PREFIX=$openssl_prefix"
 cmake --build "$output/native" --parallel 1
@@ -84,5 +84,5 @@ helper.with_name(helper.name + '.verification.json').write_text(json.dumps(recei
     {str(path.relative_to(prefix)): sha(path) for path in prefix.rglob('*.a')}, indent=2) + '\n')
 RECEIPT
 [[ $(git rev-parse HEAD) == "$revision" && -z $(git status --porcelain --untracked-files=normal) ]] || fail 'source changed during the build'
-python3 -I -B checks/gateway-quickstart/package.py 4.0.0 "$output/build" "$output/packages" --platform linux-riscv64
+python3 -I -B checks/gateway-quickstart/package.py 4.0.1 "$output/build" "$output/packages" --platform linux-riscv64
 printf '%s\n' 'BUILD_AND_NATIVE_TESTS_COMPLETE: Gateway installer and FreeBSD TCP/WSS/QUIC acceptance are still required before signing or publication.'

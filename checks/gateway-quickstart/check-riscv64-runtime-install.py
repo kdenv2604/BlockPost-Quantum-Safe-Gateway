@@ -26,7 +26,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("archive", type=Path)
     parser.add_argument("gateway", type=Path)
-    parser.add_argument("--version", default="4.0.0")
+    parser.add_argument("--version", default="4.0.1")
     args = parser.parse_args()
     INSTALLER.require_platform()
     if INSTALLER.sha256(args.archive) != INSTALLER.RELEASE["sha256"]:

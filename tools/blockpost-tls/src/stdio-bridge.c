@@ -38,7 +38,7 @@ typedef atomic_int bp_bridge_flag;
 #define BP_THREAD_DONE NULL
 #endif
 
-enum { BP_STDIO_BLOCK = 16384 };
+enum { BP_STDIO_BLOCK = 16384, BP_STDIO_POLL_MS = 100 };
 
 struct bp_stdio_bridge {
     bp_socket relay;
@@ -266,23 +266,19 @@ static void bp_worker_failed(struct bp_stdio_bridge *bridge)
     }
 }
 
-#ifdef _WIN32
 static int bp_wait_worker_socket(struct bp_stdio_bridge *bridge, unsigned interest)
 {
-    /* Короткий срок ожидания позволяет остановиться, даже если
-       shutdown не разбудил WSAPoll. */
-    while (!bp_flag_read(&bridge->stopping)) {
-        struct bp_net_watch watch = {bridge->worker, interest, 0};
-        enum bp_net_result result = bp_net_wait(&watch, 1, bp_net_deadline_after(1000U),
-                                               NULL);
-        if (result == BP_NET_OK)
-            return 1;
-        if (result != BP_NET_UNAVAILABLE)
-            break;
-    }
-    return 0;
+    if (bp_flag_read(&bridge->stopping))
+        return 0;
+    struct bp_net_watch watch = {bridge->worker, interest, 0};
+    enum bp_net_result result = bp_net_wait(&watch, 1,
+                                           bp_net_deadline_after(BP_STDIO_POLL_MS), NULL);
+    /* На macOS блокирующий recv иногда не просыпается после half-close.
+       После таймаута poll повторяем неблокирующую операцию и проверку stopping.
+       Сам таймаут не означает EOF и не заменяет проверку TLS close_notify. */
+    return (result == BP_NET_OK || result == BP_NET_UNAVAILABLE) &&
+           !bp_flag_read(&bridge->stopping);
 }
-#endif
 
 static BP_THREAD_ENTRY bp_copy_input(void *argument)
 {
@@ -303,10 +299,8 @@ static BP_THREAD_ENTRY bp_copy_input(void *argument)
             size_t chunk = 0;
             enum bp_net_result result = bp_net_send(bridge->worker, bridge->input + sent,
                                                    count - sent, &chunk, NULL);
-#ifdef _WIN32
             if (result == BP_NET_AGAIN && bp_wait_worker_socket(bridge, BP_NET_WRITE))
                 continue;
-#endif
             if (result != BP_NET_OK || chunk == 0U)
                 goto failed;
             sent += chunk;
@@ -331,10 +325,8 @@ static BP_THREAD_ENTRY bp_copy_output(void *argument)
                                               sizeof(bridge->output), &count,
                                               NULL);
 
-#ifdef _WIN32
         if (result == BP_NET_AGAIN && bp_wait_worker_socket(bridge, BP_NET_READ))
             continue;
-#endif
         if (result == BP_NET_EOF) {
             /* Полузакрытие сокета само по себе не подтверждает TLS EOF. */
             if (!bp_flag_read(&bridge->authenticated_output) ||
@@ -415,7 +407,8 @@ int bp_stdio_bridge_start(struct bp_stdio_bridge **bridge, bp_socket *relay_sock
     atomic_init(&state->authenticated_output, 0);
     atomic_init(&state->output_complete, 0);
 #endif
-    if (!bp_socket_pair(state) || bp_net_set_nonblocking(state->relay, NULL) != BP_NET_OK)
+    if (!bp_socket_pair(state) || bp_net_set_nonblocking(state->relay, NULL) != BP_NET_OK ||
+        bp_net_set_nonblocking(state->worker, NULL) != BP_NET_OK)
         goto failed;
     state->output_started = bp_start_worker(&state->output_thread, bp_copy_output, state);
     if (!state->output_started)
