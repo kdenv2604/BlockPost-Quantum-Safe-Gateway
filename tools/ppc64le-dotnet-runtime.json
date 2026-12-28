@@ -1,0 +1,34 @@
+{
+  "version": "10.0.16",
+  "nativeFileVersion": "10.0.1626.62801",
+  "nativeSourceId": "72a8a42d",
+  "nativeSourceRevision": "72a8a42daf48641706d57a83cb7c1b6f5e2eb8fe",
+  "releaseUrl": "https://github.com/kdenv2604/runtime/releases/tag/linux-ppc64le-10.0.16",
+  "launcherPackageVersion": "11.0.1",
+  "hostfxrVersion": "10.0.16",
+  "archives": {
+    "aspnetcore": {
+      "name": "aspnetcore-runtime-10.0.16-linux-ppc64le.tar.gz",
+      "sha256": "aed41a172bbd1f781af360d0fb3cedc74487db989bfaf9c282b7339c0fb40c58"
+    },
+    "runtime": {
+      "name": "dotnet-runtime-10.0.16-linux-ppc64le.tar.gz",
+      "sha256": "671de0f15cc7622766712737e1b27c9e238ad4d253150ae0dc37e2416e317480"
+    }
+  },
+  "nativePayloadSha256": {
+    "libcoreclr.so": "6c5511c84f06c41cea2aac62227ae45eedbd7d9848a4e979958a9969d0bed5d2",
+    "libmono-component-debugger.so": "323b57636f9fd0da00895c141394703f77dc614b11487c1d21ef5170eb03bae1",
+    "libmono-component-hot_reload.so": "fcc514ec26575c03b251b1a104f257b24e99b7b81db0c1b3e8e932eaaeb02022",
+    "libmono-component-diagnostics_tracing.so": "8fa2869165af51f6dd640742711fa30be1c88b6fc0a8b2a010a6b359e09ef1f7",
+    "libmono-component-marshal-ilgen.so": "0dc2f4fd76150ad3499674bd4d12d32796398d88d322884972c13cc690b05764",
+    "libmono-component-hot_reload-stub-static.a": "fa2663db1d490503e27a686215393610f76880b6e2c72ec0a3d9057eeb43ec72",
+    "libmono-component-diagnostics_tracing-static.a": "64c724558bdc660fa51ef4ada2c8e378d5da23a1c39e9c7d59266aae0ec9a42a",
+    "libmono-component-marshal-ilgen-stub-static.a": "c307166845347c12e246426ee16d9901f7def87b9746bbef0c2265f38645655b",
+    "libmono-component-debugger-static.a": "de69e7a5590821baff12de899e8bd8b9bd5bcd295520e3cc44e072e6bc33b371",
+    "libmono-component-diagnostics_tracing-stub-static.a": "d849bd01c45fee7524ac54de6da9f2612da4607fb818725b6db75d35d7dbcd1d",
+    "libmono-component-debugger-stub-static.a": "10694c01fef0605a9fed80cca970855b47443f5f71d20db92180215c2e015cff",
+    "libmono-component-marshal-ilgen-static.a": "3a2683a7a06809757def455b64dd818527c78aa843d7e0e413f1efc03dbcc65f",
+    "libmono-component-hot_reload-static.a": "0ec87e2b7433ff135b2ca1a7d1d593c91d8dc3deb831e86e7b9e5fec52d9861a"
+  }
+}
