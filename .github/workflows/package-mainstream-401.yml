@@ -1,0 +1,156 @@
+name: BlockPost 4.0.1 candidate artifacts
+
+on:
+  push:
+    branches: [qa/blockpost-401-artifacts-9b5dfb4]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {runner: ubuntu-24.04, architecture: x64, target: linux-x64}
+          - {runner: ubuntu-24.04-arm, architecture: arm64, target: linux-arm64}
+          - {runner: windows-2022, architecture: x64, target: windows-x64}
+          - {runner: windows-11-arm, architecture: arm64, target: windows-arm64}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 50
+    env:
+      PYTHONIOENCODING: utf-8
+      RELEASE_TARGET: ${{ matrix.target }}
+    defaults:
+      run:
+        shell: pwsh
+        working-directory: source
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: 9b5dfb47b4b61b1a073337c9f9427c248362f2b6
+          path: source
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '10.0.405'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+          architecture: ${{ matrix.architecture }}
+      - name: Check the native runner and shared frameworks
+        env:
+          EXPECTED_ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $runtime = dotnet --info
+          $runtime | Write-Output
+          if (-not ($runtime -match ('^\s*Architecture:\s*' + $env:EXPECTED_ARCHITECTURE + '\s*$'))) {
+            throw 'The installed .NET process has the wrong architecture.'
+          }
+          $frameworks = dotnet --list-runtimes
+          foreach ($framework in @('Microsoft.NETCore.App','Microsoft.AspNetCore.App')) {
+            if (-not ($frameworks -match ('^' + [regex]::Escape($framework) + ' 10\.0\.16 \['))) {
+              throw "Missing $framework 10.0.16."
+            }
+          }
+      - name: Prepare the Windows C compiler
+        if: runner.os == 'Windows'
+        env:
+          BUILD_ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          if ($env:BUILD_ARCHITECTURE -notin @('x64','arm64')) { throw 'Unexpected Windows architecture.' }
+          $vswhere = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio/Installer/vswhere.exe'
+          $vs = & $vswhere -latest -products '*' -property installationPath
+          if (-not $vs) { throw 'Visual Studio Build Tools were not found.' }
+          $devcmd = Join-Path $vs 'Common7/Tools/VsDevCmd.bat'
+          $setup = Join-Path $env:RUNNER_TEMP 'blockpost-msvc.cmd'
+          @"
+          @echo off
+          call "$devcmd" -arch=$env:BUILD_ARCHITECTURE -host_arch=x64 >nul
+          if errorlevel 1 exit /b 1
+          set
+          "@ | Set-Content -LiteralPath $setup -Encoding ascii
+          $variables = cmd /d /c $setup
+          foreach ($name in @('PATH','INCLUDE','LIB','LIBPATH')) {
+            $line = $variables | Where-Object { $_ -match ('^' + $name + '=') } | Select-Object -First 1
+            if (-not $line) { throw "MSVC did not initialize $name." }
+            $line >> $env:GITHUB_ENV
+          }
+      - name: Install NASM for OpenSSL on Windows x64
+        if: runner.os == 'Windows' && matrix.architecture == 'x64'
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          choco install nasm --version=3.2.0 --yes --no-progress
+          $installed = Join-Path $env:ProgramFiles 'NASM'
+          if (Test-Path "$installed/nasm.exe") { $installed >> $env:GITHUB_PATH }
+      - name: Build and verify the native helper and SQLite
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $native = Join-Path $env:RUNNER_TEMP 'native-gateway'
+          if ($IsWindows) {
+            $gitTools = Join-Path $env:ProgramFiles 'Git/usr/bin'
+            if (-not (Get-Command gpg -ErrorAction SilentlyContinue) -and (Test-Path "$gitTools/gpg.exe")) {
+              $env:PATH += [IO.Path]::PathSeparator + $gitTools
+            }
+          }
+          python -B checks/gateway-quickstart/build-native.py --output-dir $native
+          $files = if ($IsWindows) { @('sqlite3.dll','openssl.exe','BlockPost.Quic.exe') }
+                   elseif ($IsMacOS) { @('libsqlite3.dylib','openssl','BlockPost.Quic') }
+                   else { @('libsqlite3.so.0','openssl','BlockPost.Quic') }
+          "BLOCKPOST_TEST_SQLITE=$(Join-Path $native $files[0])" >> $env:GITHUB_ENV
+          "BLOCKPOST_TEST_OPENSSL=$(Join-Path $native $files[1])" >> $env:GITHUB_ENV
+          "BLOCKPOST_TEST_HELPER=$(Join-Path $native $files[2])" >> $env:GITHUB_ENV
+          "OPENSSL_CONF=$(Join-Path $native 'openssl.cnf')" >> $env:GITHUB_ENV
+          if ($IsMacOS) {
+            $mach = xcrun vtool -show-build (Join-Path $native $files[2])
+            $mach | Write-Output
+            if (-not ($mach -match '^\s*minos\s+15\.0(?:\.0)?\s*$')) {
+              throw 'The macOS helper does not have the expected deployment target.'
+            }
+          }
+      - name: Build the Gateway and verify all three transports
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $output = Join-Path $env:RUNNER_TEMP 'gateway-app'
+          $platform = @('-p:UseAppHost=false')
+          if ($IsWindows) { $platform = @('-r', $env:RELEASE_TARGET.Replace('windows-', 'win-'), '-p:UseAppHost=true') }
+          dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:Version=4.0.1 -p:BlockPostGatewayOnly=true --self-contained false --artifacts-path "$env:RUNNER_TEMP/gateway-build" -o $output @platform
+          $app = Join-Path $output 'BlockPost.Gateway.dll'
+          "BLOCKPOST_TEST_APP=$app" >> $env:GITHUB_ENV
+          foreach ($transport in @('', '--wss', '--quic')) {
+            $mode = @($transport | Where-Object { $_ })
+            python -u -B checks/gateway-quickstart/run.py $app $env:BLOCKPOST_TEST_SQLITE --helper $env:BLOCKPOST_TEST_HELPER --openssl $env:BLOCKPOST_TEST_OPENSSL @mode
+          }
+      - name: Verify rotation on each transport
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          foreach ($transport in @('', '--wss', '--quic')) {
+            $mode = @($transport | Where-Object { $_ })
+            python -u -B checks/gateway-quickstart/run-rotation.py $env:BLOCKPOST_TEST_APP $env:BLOCKPOST_TEST_SQLITE --helper $env:BLOCKPOST_TEST_HELPER --openssl $env:BLOCKPOST_TEST_OPENSSL @mode
+          }
+      - name: Package the exact tested Gateway
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          $app = Split-Path -Parent $env:BLOCKPOST_TEST_APP
+          $output = Join-Path $env:RUNNER_TEMP 'release-candidate'
+          python -B "$env:GITHUB_WORKSPACE/.github/workflows/package-mainstream-401.py" $env:RELEASE_TARGET $app $env:BLOCKPOST_TEST_HELPER $output
+      - name: Upload the unsigned archive and test receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: ${{ runner.temp }}/release-candidate/
+          if-no-files-found: error
+          retention-days: 7
