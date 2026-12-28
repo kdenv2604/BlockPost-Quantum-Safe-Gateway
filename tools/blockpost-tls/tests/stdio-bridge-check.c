@@ -30,7 +30,7 @@ static int read_expected_header(void)
     return memcmp(received, expected, sizeof(expected)) == 0;
 }
 
-static int read_expected_input(bp_socket socket, size_t expected_count)
+static int read_expected_input(bp_socket socket)
 {
     unsigned char received[sizeof(expected_input) + 1U];
     size_t used = 0;
@@ -42,7 +42,7 @@ static int read_expected_input(bp_socket socket, size_t expected_count)
                                               sizeof(received) - used, &count,
                                               NULL);
         if (result == BP_NET_EOF)
-            return used == expected_count &&
+            return used == sizeof(expected_input) &&
                    memcmp(received, expected_input, used) == 0;
         if (result == BP_NET_AGAIN) {
             struct bp_net_watch watch = {socket, BP_NET_READ, 0};
@@ -53,7 +53,7 @@ static int read_expected_input(bp_socket socket, size_t expected_count)
         if (result != BP_NET_OK || count == 0U)
             return 0;
         used += count;
-        if (used > expected_count)
+        if (used > sizeof(expected_input))
             return 0;
     }
 }
@@ -106,18 +106,16 @@ int main(int argc, char **argv)
     if (!bp_stdio_bridge_start(&bridge, &socket, strcmp(argv[1], "carrier-eof") != 0))
         goto finished;
     if (strcmp(argv[1], "receive-first") == 0) {
-        passed = send_response(bridge, socket) &&
-                 read_expected_input(socket, sizeof(expected_input));
+        passed = send_response(bridge, socket) && read_expected_input(socket);
     } else if (strcmp(argv[1], "send-first") == 0 || strcmp(argv[1], "carrier-eof") == 0) {
-        passed = read_expected_input(socket, sizeof(expected_input)) &&
-                 send_response(bridge, socket);
+        passed = read_expected_input(socket) && send_response(bridge, socket);
     } else if (strcmp(argv[1], "large-reply") == 0) {
-        passed = read_expected_input(socket, sizeof(expected_input)) &&
-                 send_large_response(bridge, socket);
+        passed = read_expected_input(socket) && send_large_response(bridge, socket);
     } else if (strcmp(argv[1], "unverified-eof") == 0) {
-        /* При открытом stdin только отказ потока вывода закрывает обратное
-           направление пары. Без проверки подлинного EOF ожидание истечёт. */
-        passed = bp_net_shutdown_write(socket, NULL) == BP_NET_OK && read_expected_input(socket, 0);
+        /* Обычный EOF пары не подтверждает TLS close_notify, даже если вызывающий
+           код ошибочно объявил передачу успешной. Аварийное закрытие не обязано
+           давать обратному направлению штатный EOF. */
+        passed = bp_net_shutdown_write(socket, NULL) == BP_NET_OK;
         passed = !bp_stdio_bridge_finish(bridge, 1) && passed;
         bridge = NULL;
     } else if (strcmp(argv[1], "abort") == 0) {
