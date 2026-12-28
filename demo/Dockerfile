@@ -17,7 +17,7 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc libc6-dev python3 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /workspace
-COPY checks/gateway-quickstart/build-native.py checks/gateway-quickstart/
+COPY checks/gateway-quickstart/build-native.py checks/gateway-quickstart/sqlite-source.json checks/gateway-quickstart/
 RUN python3 checks/gateway-quickstart/build-native.py --sqlite-only --output-dir /demo-dependencies
 
 FROM demo-base

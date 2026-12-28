@@ -2,6 +2,7 @@
 !checks/
 !checks/gateway-quickstart/
 !checks/gateway-quickstart/build-native.py
+!checks/gateway-quickstart/sqlite-source.json
 !demo/
 !demo/Dockerfile
 !demo/entrypoint.py
