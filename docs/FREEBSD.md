@@ -2,13 +2,14 @@
 
 | Система | Архив BlockPost |
 |---|---|
-| FreeBSD 14.5 i386 | `*-freebsd-i386.tar.gz` |
+| FreeBSD 14.5-p5 i386 | `*-freebsd-i386.tar.gz` |
 | FreeBSD 15.1 x64 (amd64) | `*-freebsd-x64.tar.gz` |
 | FreeBSD 15.1 ARM64 | `*-freebsd-arm64.tar.gz` |
+| FreeBSD 14.5 powerpc64le | `*-freebsd-powerpc64le.tar.gz` |
 
 ## Установка на чистой машине
 
-На FreeBSD x64 и ARM64 установщик скачивает архив рантаймов 10.0.16 с суффиксом `-r3`. Для офлайн-установки используйте файлы из [таблицы рантаймов](../deploy/freebsd/RUNTIME.md).
+Установщик скачивает .NET и ASP.NET Core 10.0.16. Для i386, x64 и ARM64 используются архивы `r3`. Для powerpc64le используются архивы `r4` с отдельным комплектом нативных библиотек. Для офлайн-установки используйте файлы из [таблицы рантаймов](../deploy/freebsd/RUNTIME.md).
 
 Возьмите `install-freebsd.sh`, `tools/release-verification.sh` и `release-keys/` из одной доверенной копии этого репозитория. Из её корня выполните от root:
 
@@ -24,7 +25,7 @@ sh install-freebsd.sh 4.0.1
 
 На FreeBSD ARM64 используйте системный размер TCP-буфера отправки. В проверке 4.0.0 на FreeBSD 15.1 ARM64 с системным `SO_SNDBUF` 49 032 байта обмен по 1 МиБ в обе стороны с обоими EOF занял 18 мс. С принудительным буфером 4 КиБ тот же loopback-тест занял 61,985 с.
 
-Для установки без доступа к GitHub передайте каталог с нужным архивом BlockPost, `SHA384SUMS`, обеими подписями и архивами рантаймов. Заранее установите ICU, MIT Kerberos и OpenSSL 3.5 или новее. На x64 и ARM64 нужен пакет `libunwind-devel`, предоставляющий `libunwind.so.11`. На i386 установите `libunwind` и `libinotify`. [Имена файлов рантаймов](../deploy/freebsd/RUNTIME.md)
+Для установки без доступа к GitHub передайте каталог с нужным архивом BlockPost, `SHA384SUMS`, обеими подписями и архивами рантаймов. Заранее установите ICU, MIT Kerberos и OpenSSL 3.5 или новее. На x64 и ARM64 нужен пакет `libunwind-devel`, предоставляющий `libunwind.so.11`. На i386 установите `libunwind` и `libinotify`. На powerpc64le положите рядом три архива r4. Установщик подключит ICU и Kerberos из архива зависимостей. Для проверки подписей нужен OpenSSL 3.5 или новее. [Имена файлов рантаймов](../deploy/freebsd/RUNTIME.md)
 
 ```sh
 sh install-freebsd.sh 4.0.1 --from-directory /path/to/archives

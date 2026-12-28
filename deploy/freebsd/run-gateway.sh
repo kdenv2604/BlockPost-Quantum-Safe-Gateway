@@ -7,6 +7,9 @@ config=/usr/local/etc/blockpost-gateway
 state=/var/db/blockpost-gateway
 export PATH=/usr/local/bin:/usr/bin:/bin
 export DOTNET_ROOT="$app/dotnet"
+if [ -d "$DOTNET_ROOT/runtime" ]; then
+    DOTNET_ROOT=$DOTNET_ROOT/runtime
+fi
 export BLOCKPOST_EXCHANGE_CONFIG="$config/exchange.json"
 export BLOCKPOST_VAULT_DB="$state/keys.sqlite"
 export BLOCKPOST_VAULT_SCOPE=blockpost-gateway-v1
@@ -24,4 +27,4 @@ fi
     exit 1
 }
 cd "$app"
-exec "$DOTNET_ROOT/dotnet" "$app/BlockPost.Gateway.dll" "$@"
+exec "$app/dotnet/dotnet" "$app/BlockPost.Gateway.dll" "$@"

@@ -89,6 +89,7 @@ FREEBSD_SQLITE_VERSION = "3.55.0"
 FREEBSD_SQLITE_PATH = "deploy/freebsd/libsqlite3.so.0"
 FREEBSD_SQLITE_NOTICE = "deploy/freebsd/SQLITE.md"
 FREEBSD_SQLITE_SHA256 = {
+    "freebsd-powerpc64le": "60239f272e9105e46da10936ba15cd3a983b281f6389c1acb219555619b44385",
     "freebsd-i386": "00d08faaab214fc78594e0fa0baa36c6b36cea0cff459455580babc0b2e3187c",
     "freebsd-x64": "fdc6037b17265da262ee22d50cc85ea94dceaf6badce9217c8ba6d2d35a6d196",
     "freebsd-arm64": "0695ae72b797c469172db401d1785fe7d8e0890f27c14ce06887e45f4b822b85",

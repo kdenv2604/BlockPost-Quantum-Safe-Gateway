@@ -64,6 +64,8 @@ try
     var state = new GatewayState(stateDirectory, incomingKeys, outgoingKeys);
     var routes = new TcpRouteTable(settings.TcpRoutes);
     var httpRoutes = new HttpRouteTable([]);
+    // Local identity commands can run several helper calls in sequence on slow hosts.
+    var identityCommandTimeout = TimeSpan.FromSeconds(45);
 
     void ValidateInstallation(string directory, Guid installationId)
     {
@@ -75,7 +77,7 @@ try
     {
         // Provisioning is an explicit operator action. The service startup below only reads state.
         using var operation = state.LockProvisioning();
-        using var identityTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(settings.UpstreamTimeoutSeconds));
+        using var identityTimeout = new CancellationTokenSource(identityCommandTimeout);
         async Task ProvisionIdentitiesAsync()
         {
             using var incoming = await incomingKeys.CreateOrLoadAsync(
@@ -159,7 +161,7 @@ try
                 $"Срок удостоверения должен быть в будущем и не превышать заданные {settings.IdentityLifetimeDays} дней (абсолютный максимум — 366 дней).");
 
         using var operation = state.LockProvisioning();
-        using var rotation = new CancellationTokenSource(TimeSpan.FromSeconds(settings.UpstreamTimeoutSeconds));
+        using var rotation = new CancellationTokenSource(identityCommandTimeout);
         var keys = direction == "incoming" ? incomingKeys : outgoingKeys;
         using var current = keys.Load();
         bool first = operationName == "init-root";
@@ -200,7 +202,7 @@ try
     {
         if (args[1] is "fingerprints" or "compare")
         {
-            using var identityTimeout = new CancellationTokenSource(TimeSpan.FromSeconds(settings.UpstreamTimeoutSeconds));
+            using var identityTimeout = new CancellationTokenSource(identityCommandTimeout);
             var (incomingIdentity, outgoingIdentity) = await ReadAdvertisedIdentitiesAsync(identityTimeout.Token);
             var reports = new GatewayPeerReport(learning);
             Console.WriteLine(args is ["learning", "compare", var peerFile]

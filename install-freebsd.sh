@@ -29,11 +29,19 @@ version=$1
 printf '%s\n' "$version" | LC_ALL=C grep -Eq '^4\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$' ||
     fail 'expected a release version in 4.x.y format'
 [ "$(uname -s)" = FreeBSD ] || fail 'this installer targets FreeBSD'
-abi="$(uname -m):$(getconf LONG_BIT):$(freebsd-version -u)"
+machine=$(uname -m)
+if [ "$(uname -p)" = powerpc64le ]; then
+    machine=powerpc64le
+fi
+abi="$machine:$(getconf LONG_BIT):$(freebsd-version -u)"
 case "$abi" in
     i386:32:14.5-RELEASE*) arch=i386 ;;
     amd64:64:15.1-RELEASE*) arch=x64 ;;
     arm64:64:15.1-RELEASE*|aarch64:64:15.1-RELEASE*) arch=arm64 ;;
+    powerpc64le:64:14.5-RELEASE|powerpc64le:64:14.5-RELEASE-p[0-9]*)
+        [ "$version" = 4.0.1 ] || fail 'The FreeBSD powerpc64le build requires BlockPost 4.0.1.'
+        arch=powerpc64le
+        ;;
     *) fail "no verified runtime for this FreeBSD userland: $abi" ;;
 esac
 [ "$(id -u)" -eq 0 ] || fail 'run the installer as root'
@@ -101,6 +109,11 @@ if [ -z "$source_directory" ]; then
             ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss icu krb5
             install_r3_unwind
             ;;
+        4.0.1:powerpc64le)
+            if ! command -v curl >/dev/null 2>&1; then
+                ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss
+            fi
+            ;;
         *) ASSUME_ALWAYS_YES=yes /usr/sbin/pkg install -y curl ca_root_nss icu krb5 libinotify libunwind ;;
     esac
     if ! (release_require_openssl) >/dev/null 2>&1; then
@@ -149,8 +162,15 @@ if [ -n "$source_directory" ]; then
 else
     sh "$freebsd/install-runtime.sh" "$stage/dotnet"
 fi
-mv "$stage/dotnet/runtime" "$release/app/dotnet"
-reported=$(DOTNET_ROOT="$release/app/dotnet" "$release/app/dotnet/dotnet" \
+dotnet_root=$release/app/dotnet
+if [ "$arch" = powerpc64le ]; then
+    [ -x "$stage/dotnet/dotnet" ] || fail 'missing .NET runtime launcher'
+    mv "$stage/dotnet" "$release/app/dotnet"
+    dotnet_root=$dotnet_root/runtime
+else
+    mv "$stage/dotnet/runtime" "$dotnet_root"
+fi
+reported=$(DOTNET_ROOT="$dotnet_root" "$release/app/dotnet/dotnet" \
     "$release/app/BlockPost.Gateway.dll" --version)
 [ "$reported" = "$version" ] || fail "unexpected gateway version: $reported"
 

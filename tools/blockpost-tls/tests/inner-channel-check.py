@@ -63,6 +63,7 @@ def exchange(executable, path, listener, dual, roots=None, serial=0):
     claims = []
     with ThreadPoolExecutor(max_workers=4) as workers:
         try:
+            prepared = []
             for index, role in enumerate(("client", "server")):
                 identity = framed_result(executable, "identity-generate") if dual else identity_frame()
                 proof = b""
@@ -81,6 +82,9 @@ def exchange(executable, path, listener, dual, roots=None, serial=0):
                         claims.append(proof[:68] + validity)
                     else:
                         claims.append(b"")
+                # Prepare both proofs before either side starts its handshake deadline.
+                prepared.append((role, identity, proof))
+            for role, identity, proof in prepared:
                 child = subprocess.Popen(
                     inner_command(executable, role, path, dual), stdin=subprocess.PIPE,
                     stdout=subprocess.PIPE, stderr=subprocess.PIPE,
