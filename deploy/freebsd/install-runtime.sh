@@ -58,11 +58,11 @@ case "$architecture:$bits:$userland" in
                 case "$patch" in ''|*[!0-9]*) fail "Unsupported FreeBSD userland: $userland" ;; esac
                 ;;
         esac
-        core=dotnet-runtime-$version-freebsd-ppc64le-r4.tar.gz
+        core=dotnet-runtime-$version-freebsd-ppc64le-r4-QEMU.tar.gz
         core_sha=52c1310cc4004d98bf80c91303de5ad4b2ea5b5e439c9939d192f7e3b420a35e
-        aspnet=aspnetcore-runtime-$version-freebsd-ppc64le-r4.tar.gz
+        aspnet=aspnetcore-runtime-$version-freebsd-ppc64le-r4-QEMU.tar.gz
         aspnet_sha=6cd60f7b2996c8f3934c8cfc79a529c02483024e2326a42fe1975c45cc243815
-        deps=dotnet-runtime-deps-$version-freebsd-ppc64le-r4.tar.gz
+        deps=dotnet-runtime-deps-$version-freebsd-ppc64le-r4-QEMU.tar.gz
         deps_sha=386bff6d5bb1397863a505fd6df9de320c5144d2522d77ec315062864ba11c55
         ;;
     *) fail "No verified runtime bundle for FreeBSD $userland $architecture ($bits-bit)." ;;
