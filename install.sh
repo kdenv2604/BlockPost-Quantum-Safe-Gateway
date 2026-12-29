@@ -174,8 +174,16 @@ for file in SHA384SUMS SHA384SUMS.slhdsa-shake-256s.sig SHA384SUMS.mldsa87.sig; 
     download_from "$release_url" "$stage" "$file"
 done
 release_verify_signatures "$stage"
-digest=$(release_manifest_digest "$stage/SHA384SUMS" "$archive") ||
-    fail 'the signed SHA384SUMS must contain exactly one entry for the requested archive'
+
+# The signed manifest determines which ppc64le filename release 4.0.0 uses.
+qemu_archive="${archive%.tar.gz}-QEMU.tar.gz"
+if [ "$arch" = ppc64le ] && [ "$version" = 4.0.0 ] &&
+    digest=$(release_manifest_digest "$stage/SHA384SUMS" "$qemu_archive"); then
+    archive=$qemu_archive
+else
+    digest=$(release_manifest_digest "$stage/SHA384SUMS" "$archive") ||
+        fail 'the signed SHA384SUMS must contain exactly one entry for the requested archive'
+fi
 download_from "$release_url" "$stage" "$archive"
 (cd "$stage" && printf '%s  %s\n' "$digest" "$archive" | sha384sum --check --strict -) ||
     fail 'release checksum mismatch'
