@@ -18,6 +18,16 @@ def elf(machine, kind):
 
 
 class NativePackageChecks(unittest.TestCase):
+    def test_release_archive_labels(self):
+        prefix = 'BlockPost-Quantum-Safe-Gateway'
+        qemu_targets = {'linux-ppc64le', 'freebsd-powerpc64le'}
+        for target in PACKAGE.TARGETS:
+            with self.subTest(target=target):
+                extension = '.zip' if target.startswith('windows-') else '.tar.gz'
+                label = f'{target}-QEMU' if target in qemu_targets else target
+                self.assertEqual(PACKAGE.archive_name('4.0.1', target), f'{prefix}-4.0.1-{label}{extension}')
+                self.assertEqual(PACKAGE.archive_name('4.0.0', target), f'{prefix}-4.0.0-{target}{extension}')
+
     def test_helper_architectures_are_not_interchangeable(self):
         revision = '1' * 40
         for target in ('linux-riscv64', 'linux-ppc64le'):

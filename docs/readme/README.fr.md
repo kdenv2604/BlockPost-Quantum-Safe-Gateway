@@ -46,7 +46,9 @@ La passerelle requiert les environnements d’exécution .NET et ASP.NET Core à
 - **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Nécessite macOS 15 ou une version ultérieure. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)
 - **FreeBSD.** Utilisez le script d’installation d’une copie de confiance de la version (FreeBSD 14.5-p5 i386, 14.5 powerpc64le ou 15.1 x64/ARM64). Il vérifie l’archive, télécharge les environnements vérifiés 10.0.16 et installe SQLite 3.55.0 fourni avec l’archive. Sur ARM64, conservez la taille du tampon d’envoi TCP définie par le système. [Installation](../FREEBSD.md)
 
-La [démo Docker Compose](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) vérifie automatiquement deux passerelles de test en local. Lors de la première connexion entre deux passerelles de production, comparez et validez leurs empreintes par un canal de confiance, comme indiqué ci-dessus.
+Les archives de BlockPost 4.0.1 et de .NET 10.0.16 pour Linux ppc64le et FreeBSD powerpc64le portent le suffixe `-QEMU`. Ces versions ont été testées sous QEMU. Les tests sur du matériel IBM POWER restent à faire.
+
+La [démo Docker Compose](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/main/demo/README.md) vérifie automatiquement deux passerelles de test en local. Lors de la première connexion entre deux passerelles de production, comparez et validez leurs empreintes par un canal de confiance, comme indiqué ci-dessus.
 
 Compilez la passerelle avec le SDK .NET 10.0.405 ou ultérieur et `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app`. L’utilitaire natif lie statiquement la version OpenSSL 4.1.1 fixée par le projet. La passerelle chiffre ses clés privées dans SQLite avec AES-256-GCM et conserve séparément la clé de déchiffrement. [Compiler l’utilitaire natif](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 

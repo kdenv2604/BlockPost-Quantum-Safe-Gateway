@@ -122,7 +122,7 @@ if [ -z "$source_directory" ]; then
 fi
 release_require_openssl
 
-archive="BlockPost-Quantum-Safe-Gateway-$version-freebsd-$arch.tar.gz"
+archive=$(release_gateway_archive_name "$version" "freebsd-$arch")
 release_url="https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v$version"
 release_prepare_public_keys "$script_dir/release-keys" "$stage"
 

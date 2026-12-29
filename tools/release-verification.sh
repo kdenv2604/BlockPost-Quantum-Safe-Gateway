@@ -1,6 +1,16 @@
 #!/bin/sh
 # Shared checks for the installer and the offline signing script.
 
+release_gateway_archive_name() (
+    version=$1
+    target=$2
+    # install.sh resolves the 4.0.0 Linux PowerPC name from its signed manifest.
+    case "$version:$target" in
+        4.0.1:linux-ppc64le|4.0.1:freebsd-powerpc64le) target=$target-QEMU ;;
+    esac
+    printf 'BlockPost-Quantum-Safe-Gateway-%s-%s.tar.gz\n' "$version" "$target"
+)
+
 release_require_openssl() {
     release_openssl_version=$(openssl version) || fail 'OpenSSL 3.5 or later is required'
     printf '%s\n' "$release_openssl_version" | LC_ALL=C awk '

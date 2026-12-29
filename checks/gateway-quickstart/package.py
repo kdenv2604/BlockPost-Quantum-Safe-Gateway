@@ -297,6 +297,14 @@ def freebsd_deploy_files(packaging_revision):
     return {name: git("cat-file", "blob", f"{packaging_revision}:{name}", binary=True) for name in names}
 
 
+def archive_name(version, target):
+    label = target
+    if version == "4.0.1" and target in ("linux-ppc64le", "freebsd-powerpc64le"):
+        label += "-QEMU"
+    suffix = ".zip" if target.startswith("windows-") else ".tar.gz"
+    return f"BlockPost-Quantum-Safe-Gateway-{version}-{label}{suffix}"
+
+
 def archive_mode(name):
     executable = name in FREEBSD_EXECUTABLES or name.endswith(("/BlockPost.Quic", "/blockpost-ssh-cutover"))
     return 0o755 if executable else 0o644
@@ -402,8 +410,7 @@ def package(version, build, output, platform=None, freebsd_release_addon=False):
             settings = json.loads(files[prefix + "exchange.json.example"])
             settings["sqliteLibrary"] = LINUX_SQLITE_PATHS[target]
             files[prefix + "exchange.json.example"] = (json.dumps(settings, indent=2) + "\n").encode()
-        suffix = ".zip" if windows else ".tar.gz"
-        archive = output / f"BlockPost-Quantum-Safe-Gateway-{version}-{target}{suffix}"
+        archive = output / archive_name(version, target)
         write(archive, files)
         archive_bytes = archive.read_bytes()
         checksum = digest(archive_bytes)

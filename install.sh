@@ -162,7 +162,7 @@ fi
 stage=$(mktemp -d -- /opt/.blockpost-install.XXXXXXXX)
 trap 'rm -rf -- "$stage"' EXIT
 trap 'exit 1' HUP INT TERM
-archive="BlockPost-Quantum-Safe-Gateway-$version-linux-$arch.tar.gz"
+archive=$(release_gateway_archive_name "$version" "linux-$arch")
 release_url="https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v$version"
 release_prepare_public_keys "$script_dir/release-keys" "$stage"
 download_from() {

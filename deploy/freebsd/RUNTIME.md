@@ -13,7 +13,9 @@ sh deploy/freebsd/install-runtime.sh /usr/local/libexec/blockpost-dotnet-10.0.16
 | FreeBSD 14.5-p5 i386 | `dotnet-runtime-10.0.16-freebsd-14.5-p5-i386-r3.tar.gz` и `aspnetcore-runtime-10.0.16-freebsd-14-i386-r3.tar.gz` |
 | FreeBSD 15.1 x64 | `dotnet-and-aspnetcore-runtime-10.0.16-freebsd-x64-r3.tar.gz` |
 | FreeBSD 15.1 ARM64 | `dotnet-and-aspnetcore-runtime-10.0.16-freebsd-arm64-r3.tar.gz` |
-| FreeBSD 14.5 powerpc64le | `dotnet-runtime-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz`, `aspnetcore-runtime-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz` и `dotnet-runtime-deps-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz` |
+| FreeBSD 14.5 powerpc64le (QEMU) | `dotnet-runtime-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz`, `aspnetcore-runtime-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz` и `dotnet-runtime-deps-10.0.16-freebsd-ppc64le-r4-QEMU.tar.gz` |
+
+Сборки powerpc64le проверены в QEMU. Приёмка на аппаратном IBM POWER ещё предстоит.
 
 Для офлайн-установки скачайте нужные файлы и передайте их каталог. [Релиз рантаймов .NET 10.0.16](https://github.com/kdenv2604/runtime/releases/tag/freebsd-v10.0.16)
 

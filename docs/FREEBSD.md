@@ -5,7 +5,9 @@
 | FreeBSD 14.5-p5 i386 | `*-freebsd-i386.tar.gz` |
 | FreeBSD 15.1 x64 (amd64) | `*-freebsd-x64.tar.gz` |
 | FreeBSD 15.1 ARM64 | `*-freebsd-arm64.tar.gz` |
-| FreeBSD 14.5 powerpc64le | `*-freebsd-powerpc64le.tar.gz` |
+| FreeBSD 14.5 powerpc64le | `*-freebsd-powerpc64le-QEMU.tar.gz` |
+
+Сборки BlockPost 4.0.1 и рантаймов r4 для powerpc64le проверены под QEMU. Проверка на оборудовании IBM POWER ещё предстоит.
 
 ## Установка на чистой машине
 

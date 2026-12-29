@@ -46,7 +46,9 @@ Gateway için 10.0.16 veya üzeri .NET ve ASP.NET Core çalışma zamanları ile
 - **macOS.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. macOS 15 veya üzeri gerekir. Intel Mac'lerde x64, Apple Silicon'da ARM64 kullanın. [Kurulum](../MACOS.md)
 - **FreeBSD.** Sürümün güvenilir bir kopyasındaki kurulum betiğini kullanın (FreeBSD 14.5-p5 i386, 14.5 powerpc64le veya 15.1 x64/ARM64). Betik arşivi doğrular, doğrulanmış 10.0.16 çalışma zamanlarını indirir ve arşivle gelen SQLite 3.55.0'ı kurar. ARM64'te sistemin TCP gönderim tamponu boyutunu koruyun. [Kurulum](../FREEBSD.md)
 
-İki test ağ geçidini yerel olarak otomatik denetlemek için [Docker Compose demosunu](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/13b5177bf7dd34804c9f4bd33c2f5a4bb88c5f27/demo/README.md) kullanın. Üretim ağ geçitlerini ilk kez bağlarken yukarıda belirtildiği gibi parmak izlerini güvenilir bir kanal üzerinden karşılaştırıp onaylayın.
+Linux ppc64le ve FreeBSD powerpc64le için BlockPost 4.0.1 ve .NET 10.0.16 arşivleri `-QEMU` son ekini taşır. Bu derlemeler QEMU üzerinde test edildi. IBM POWER donanımındaki testler henüz yapılmadı.
+
+İki test ağ geçidini yerel olarak otomatik denetlemek için [Docker Compose demosunu](https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/blob/main/demo/README.md) kullanın. Üretim ağ geçitlerini ilk kez bağlarken yukarıda belirtildiği gibi parmak izlerini güvenilir bir kanal üzerinden karşılaştırıp onaylayın.
 
 Gateway’i .NET SDK 10.0.405 veya üzeriyle `dotnet publish src/BlockPost.Gateway/BlockPost.Gateway.csproj -c Release -p:BlockPostGatewayOnly=true -p:Version=4.0.1 -o ./app` komutuyla derleyin. Yerel yardımcı program, sabitlenmiş OpenSSL 4.1.1 sürümüne statik olarak bağlanır. Ağ geçidi özel anahtarlarını SQLite içinde AES-256-GCM ile şifrelenmiş kayıtlarda saklar. Şifreyi açan anahtar ayrı tutulur. [Yerel yardımcı programı derleme](../../tools/blockpost-tls/OPENSSL-SOURCE.md)
 

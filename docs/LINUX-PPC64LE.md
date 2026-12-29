@@ -3,6 +3,8 @@
 Initial Gateway 4.0.0 work targeted stable AlmaLinux 10.3 `ppc64le` under QEMU
 POWER9 emulation. Release acceptance for 4.0.1 requires execution in that guest,
 including native CTest and the installer and interoperability checks below.
+The 4.0.1 Gateway and 10.0.16 runtime archives carry the `-QEMU` suffix.
+Testing on IBM POWER hardware is pending.
 
 Gateway needs stable .NET and ASP.NET Core 10.0 frameworks. Preview releases
 and patches older than 10.0.16 do not satisfy that requirement. Current
@@ -21,11 +23,11 @@ register or replace a PowerPC runtime.
 The accepted runtime is published at
 [linux-ppc64le-10.0.16](https://github.com/kdenv2604/runtime/releases/tag/linux-ppc64le-10.0.16).
 The complete ASP.NET Core archive is
-`aspnetcore-runtime-10.0.16-linux-ppc64le.tar.gz` with SHA-256
+`aspnetcore-runtime-10.0.16-linux-ppc64le-QEMU.tar.gz` with SHA-256
 `aed41a172bbd1f781af360d0fb3cedc74487db989bfaf9c282b7339c0fb40c58`.
 That archive contains the host, `hostfxr` 10.0.16, both 10.0.16 frameworks
 and the accepted native payload. The matching
-`dotnet-runtime-10.0.16-linux-ppc64le.tar.gz` archive has SHA-256
+`dotnet-runtime-10.0.16-linux-ppc64le-QEMU.tar.gz` archive has SHA-256
 `671de0f15cc7622766712737e1b27c9e238ad4d253150ae0dc37e2416e317480`.
 The published launcher can report the stable host package version 11.0.1;
 that launcher version is not the selected framework or `hostfxr` version.
@@ -51,7 +53,7 @@ does not create that directory or install the runtime:
 ```sh
 sudo mkdir -p /opt/blockpost-dotnet
 sudo mkdir -m 0755 /opt/blockpost-dotnet/10.0.16
-sudo tar -xzf aspnetcore-runtime-10.0.16-linux-ppc64le.tar.gz \
+sudo tar -xzf aspnetcore-runtime-10.0.16-linux-ppc64le-QEMU.tar.gz \
   -C /opt/blockpost-dotnet/10.0.16 --no-same-owner --no-same-permissions
 sudo chown -R root:root /opt/blockpost-dotnet/10.0.16
 sudo chmod -R a+rX,go-w /opt/blockpost-dotnet/10.0.16
@@ -169,7 +171,7 @@ do not edit a checksum into the test source. For example:
 ```sh
 sudo python3 -I -B checks/gateway-quickstart/check-full-ppc64le-installer.py \
   --source /absolute/path/to/clean-checkout \
-  --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le.tar.gz \
+  --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le-QEMU.tar.gz \
   --archive-sha256 EXPECTED_SHA256_FROM_PACKER_RECEIPT \
   --runtime /opt/blockpost-dotnet/10.0.16 \
   --output /opt/blockpost-installer-qa-new

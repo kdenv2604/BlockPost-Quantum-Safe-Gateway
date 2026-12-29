@@ -8,11 +8,11 @@
   "hostfxrVersion": "10.0.16",
   "archives": {
     "aspnetcore": {
-      "name": "aspnetcore-runtime-10.0.16-linux-ppc64le.tar.gz",
+      "name": "aspnetcore-runtime-10.0.16-linux-ppc64le-QEMU.tar.gz",
       "sha256": "aed41a172bbd1f781af360d0fb3cedc74487db989bfaf9c282b7339c0fb40c58"
     },
     "runtime": {
-      "name": "dotnet-runtime-10.0.16-linux-ppc64le.tar.gz",
+      "name": "dotnet-runtime-10.0.16-linux-ppc64le-QEMU.tar.gz",
       "sha256": "671de0f15cc7622766712737e1b27c9e238ad4d253150ae0dc37e2416e317480"
     }
   },

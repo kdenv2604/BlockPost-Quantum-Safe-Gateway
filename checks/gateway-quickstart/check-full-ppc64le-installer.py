@@ -3,7 +3,7 @@
 Usage:
   sudo python3 -I -B checks/gateway-quickstart/check-full-ppc64le-installer.py \\
     --source /absolute/path/to/candidate-checkout \\
-    --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le.tar.gz \\
+    --archive /absolute/path/to/BlockPost-Quantum-Safe-Gateway-4.0.1-linux-ppc64le-QEMU.tar.gz \\
     --archive-sha256 <64 lowercase hex digest from the clean-build packer receipt> \\
     --runtime /opt/blockpost-dotnet/10.0.16 \\
     --output /absolute/path/to/new-private-directory
@@ -44,13 +44,13 @@ VENDOR_HASHES = {
     VENDOR_CORECLR: "4a5b2e0afd3f7b24794cbbdfee21b6d563057300968db4e527d65905144e7744",
 }
 CANDIDATE_HASHES = {
-    "install.sh": "d126c8358e997dbdc9b13b284f021d84bfebd5745ff1999b776544af4db5b6b3",
+    "install.sh": "9cdd91bd6a6f83d9d7e12e32d0a9f1ec0ce7ac1f3d7dc7ab889bf426d300f55e",
     "tools/check-ppc64le-dotnet.py": "7d4b85d4894df3ca0daba6ff13d7cf885f53bf9a26c68cb9ca8c3254e7960552",
-    "tools/ppc64le-dotnet-runtime.json": "94ffe07b74db18ebd47f025c5ce97104acd81d6eeb1458ef7f5e48a12863c65b",
-    "tools/release-verification.sh": "aa2aa6d1c5d86aeb20bb4abd0c788f066503416178798fec09e2b759db67a2bf",
+    "tools/ppc64le-dotnet-runtime.json": "9749502a01afd7ec5c072090e197c3e0e3c6e29496ed148ad70195f433a9e9a1",
+    "tools/release-verification.sh": "bf9d3901fe8e67f09acfe896bb0728aeab672bde0838f54e3b995fdcf0f9aab5",
 }
 BLOCKPOST_VERSION = "4.0.1"
-BLOCK_ARCHIVE = f"BlockPost-Quantum-Safe-Gateway-{BLOCKPOST_VERSION}-linux-ppc64le.tar.gz"
+BLOCK_ARCHIVE = f"BlockPost-Quantum-Safe-Gateway-{BLOCKPOST_VERSION}-linux-ppc64le-QEMU.tar.gz"
 SUMS = "SHA384SUMS"
 SCHEMES = {"slhdsa-shake-256s": "SLH-DSA-SHAKE-256s", "mldsa87": "ML-DSA-87"}
 RELEASE_PREFIX = f"/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v{BLOCKPOST_VERSION}/"
