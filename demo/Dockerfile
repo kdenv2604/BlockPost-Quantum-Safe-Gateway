@@ -44,9 +44,9 @@ USER app
 RUN runtimes="$(dotnet --list-runtimes)" \
     && printf '%s\n' "$runtimes" | grep -F 'Microsoft.NETCore.App 10.0.16 [' \
     && printf '%s\n' "$runtimes" | grep -F 'Microsoft.AspNetCore.App 10.0.16 [' \
-    && test "$(dotnet /app/BlockPost.Gateway.dll --version)" = '4.0.0' \
+    && test "$(dotnet /app/BlockPost.Gateway.dll --version)" = '4.0.1' \
     && helper_info="$(/app/BlockPost.Quic --version)" \
-    && printf '%s\n' "$helper_info" | grep -Fx 'BlockPost.Quic 4.0.0' \
+    && printf '%s\n' "$helper_info" | grep -Fx 'BlockPost.Quic 4.0.1' \
     && printf '%s\n' "$helper_info" | grep -E '^OpenSSL 4\.1\.1( |$)' \
     && printf '%s\n' "$helper_info" | grep -Fx 'profile=blockpost-pq-tls13-v4'
 ENTRYPOINT ["python3", "/demo/entrypoint.py"]

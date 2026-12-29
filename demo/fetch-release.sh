@@ -16,7 +16,7 @@ case $(dpkg --print-architecture) in
     *) fail 'the demo needs Linux x64 or ARM64' ;;
 esac
 
-version=4.0.0
+version=4.0.1
 base_url="https://github.com/kdenv2604/BlockPost-Quantum-Safe-Gateway/releases/download/v$version"
 archive="BlockPost-Quantum-Safe-Gateway-$version-linux-$arch.tar.gz"
 scratch=$(mktemp -d)
