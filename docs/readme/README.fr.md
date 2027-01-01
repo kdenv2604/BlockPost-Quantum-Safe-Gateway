@@ -40,7 +40,7 @@ Choisissez l’archive signée correspondant à votre système et à votre archi
 La passerelle requiert les environnements d’exécution .NET et ASP.NET Core à partir de la version 10.0.16 et SQLite 3.54.1 ou ultérieur avec prise en charge des mutex. L’archive contient l’utilitaire natif `BlockPost.Quic` pour l’architecture correspondante.
 
 - **Windows x64/ARM64.** Installez séparément les deux environnements d’exécution et SQLite. [Installation](../WINDOWS.md)
-- **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.1`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md)
+- **Linux x64/ARM64.** Requiert glibc 2.34 ou ultérieur. Avant d’exécuter `sudo sh install.sh 4.0.1`, installez les deux environnements d’exécution, SQLite, systemd et OpenSSL 3.5 ou ultérieur. Exécutez le script depuis une copie de confiance du dépôt. [Installation](../DEPLOY.md) · [Fedora 45 / DNF](../FEDORA.fr.md)
 - **Linux RISC-V 64.** Nos builds .NET nécessitent glibc 2.38 ou ultérieur. L’archive contient SQLite 3.55.0, utilisée par le programme d’installation séparément de la bibliothèque système. Installez les deux environnements d’exécution, systemd et OpenSSL 3.5 ou ultérieur. [Installation](../LINUX-RISCV64.md)
 - **Linux ppc64le.** Installez séparément les environnements vérifiés .NET et ASP.NET Core 10.0.16. L’archive contient SQLite 3.55.0. [Installation](../LINUX-PPC64LE.md)
 - **macOS.** Installez séparément les deux environnements d’exécution et SQLite. Nécessite macOS 15 ou une version ultérieure. Utilisez x64 sur les Mac Intel et ARM64 sur Apple Silicon. [Installation](../MACOS.md)

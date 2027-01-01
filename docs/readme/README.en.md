@@ -44,7 +44,7 @@ Choose the signed archive for your OS and architecture from [release 4.0.1](http
 Gateway requires the .NET and ASP.NET Core runtimes, version 10.0.16 or later, and SQLite 3.54.1 or later with mutex support. The archive includes the native `BlockPost.Quic` helper for its architecture.
 
 - **Windows x64/ARM64.** Install both runtimes and SQLite separately. [Installation](../WINDOWS.md)
-- **Linux x64/ARM64.** Requires glibc 2.34 or later. Before running `sudo sh install.sh 4.0.1`, install both runtimes, SQLite, systemd and OpenSSL 3.5 or later. Run the script from a trusted checkout. [Installation](../DEPLOY.md)
+- **Linux x64/ARM64.** Requires glibc 2.34 or later. Before running `sudo sh install.sh 4.0.1`, install both runtimes, SQLite, systemd and OpenSSL 3.5 or later. Run the script from a trusted checkout. [Installation](../DEPLOY.md) · [Fedora 45 / DNF](../FEDORA.en.md)
 - **Linux RISC-V 64.** Our .NET builds require glibc 2.38 or later. The archive includes SQLite 3.55.0, which the installer uses separately from the system library. Install both runtimes, systemd and OpenSSL 3.5 or later. [Installation](../LINUX-RISCV64.md)
 - **Linux ppc64le.** Install the verified .NET and ASP.NET Core 10.0.16 runtimes separately. The archive includes SQLite 3.55.0. [Installation](../LINUX-PPC64LE.md)
 - **macOS.** Install both runtimes and SQLite separately. Requires macOS 15 or later. Use x64 on Intel Macs and ARM64 on Apple Silicon. [Installation](../MACOS.md)

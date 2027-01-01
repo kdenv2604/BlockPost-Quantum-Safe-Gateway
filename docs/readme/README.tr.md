@@ -40,7 +40,7 @@ Gelen ve giden bağlantılar ayrı kimlikler ve kök anahtarlar kullanır. Sabit
 Gateway için 10.0.16 veya üzeri .NET ve ASP.NET Core çalışma zamanları ile mutex desteği olan SQLite 3.54.1 veya üzeri gerekir. Arşiv ilgili mimari için yerel `BlockPost.Quic` yardımcı programını içerir.
 
 - **Windows x64/ARM64.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. [Kurulum](../WINDOWS.md)
-- **Linux x64/ARM64.** glibc 2.34 veya üzeri gerekir. `sudo sh install.sh 4.0.1` komutunu çalıştırmadan önce iki çalışma zamanını, SQLite'ı, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. Betiği deponun güvenilir bir kopyasından çalıştırın. [Kurulum](../DEPLOY.md)
+- **Linux x64/ARM64.** glibc 2.34 veya üzeri gerekir. `sudo sh install.sh 4.0.1` komutunu çalıştırmadan önce iki çalışma zamanını, SQLite'ı, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. Betiği deponun güvenilir bir kopyasından çalıştırın. [Kurulum](../DEPLOY.md) · [Fedora 45 / DNF](../FEDORA.tr.md)
 - **Linux RISC-V 64.** .NET derlemelerimiz glibc 2.38 veya üzerini gerektirir. Arşiv SQLite 3.55.0 içerir; kurucu onu sistem kitaplığından ayrı kullanır. İki çalışma zamanını, systemd'yi ve OpenSSL 3.5 veya üzerini kurun. [Kurulum](../LINUX-RISCV64.md)
 - **Linux ppc64le.** Doğrulanmış .NET ve ASP.NET Core 10.0.16 çalışma zamanlarını ayrı olarak kurun. Arşiv SQLite 3.55.0 içerir. [Kurulum](../LINUX-PPC64LE.md)
 - **macOS.** İki çalışma zamanını ve SQLite'ı ayrı olarak yükleyin. macOS 15 veya üzeri gerekir. Intel Mac'lerde x64, Apple Silicon'da ARM64 kullanın. [Kurulum](../MACOS.md)

@@ -40,7 +40,7 @@ Wählen Sie unter [Version 4.0.1](https://github.com/kdenv2604/BlockPost-Quantum
 Das Gateway benötigt die Laufzeiten für .NET und ASP.NET Core ab Version 10.0.16 sowie SQLite ab Version 3.54.1 mit Mutex-Unterstützung. Das Archiv enthält das native Hilfsprogramm `BlockPost.Quic` für die jeweilige Architektur.
 
 - **Windows x64/ARM64.** Installieren Sie beide Laufzeiten und SQLite separat. [Installation](../WINDOWS.md)
-- **Linux x64/ARM64.** Erfordert glibc ab Version 2.34. Installieren Sie vor `sudo sh install.sh 4.0.1` beide Laufzeiten, SQLite, systemd und OpenSSL ab Version 3.5. Führen Sie das Skript aus einer vertrauenswürdigen Arbeitskopie aus. [Installation](../DEPLOY.md)
+- **Linux x64/ARM64.** Erfordert glibc ab Version 2.34. Installieren Sie vor `sudo sh install.sh 4.0.1` beide Laufzeiten, SQLite, systemd und OpenSSL ab Version 3.5. Führen Sie das Skript aus einer vertrauenswürdigen Arbeitskopie aus. [Installation](../DEPLOY.md) · [Fedora 45 / DNF](../FEDORA.de.md)
 - **Linux RISC-V 64.** Unsere .NET-Builds benötigen glibc ab Version 2.38. Das Archiv enthält SQLite 3.55.0; das Installationsprogramm verwendet diese Bibliothek getrennt von der Systembibliothek. Installieren Sie beide Laufzeiten, systemd und OpenSSL ab Version 3.5. [Installation](../LINUX-RISCV64.md)
 - **Linux ppc64le.** Installieren Sie die geprüften .NET- und ASP.NET Core-Laufzeiten 10.0.16 separat. Das Archiv enthält SQLite 3.55.0. [Installation](../LINUX-PPC64LE.md)
 - **macOS.** Installieren Sie beide Laufzeiten und SQLite separat. Erfordert macOS 15 oder neuer. Verwenden Sie x64 auf Intel-Macs und ARM64 auf Apple Silicon. [Installation](../MACOS.md)

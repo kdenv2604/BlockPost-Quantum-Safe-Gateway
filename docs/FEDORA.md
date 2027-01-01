@@ -1,5 +1,7 @@
 # BlockPost Gateway на Fedora
 
+[Русский](FEDORA.md) · [English](FEDORA.en.md) · [Deutsch](FEDORA.de.md) · [Français](FEDORA.fr.md) · [Қазақша](FEDORA.kk.md) · [Татарча](FEDORA.tt.md) · [Türkçe](FEDORA.tr.md)
+
 01.01.2027 проверены опубликованные архивы **BlockPost 4.0.1** в Fedora Linux **45**
 Cloud Base: x64 с аппаратной виртуализацией WHPX и ARM64 под QEMU TCG на
 Windows-ПК x64. На обеих архитектурах прошли установка, systemd init,
@@ -61,7 +63,7 @@ version = library.sqlite3_libversion().decode('ascii')
 threadsafe = library.sqlite3_threadsafe()
 print(f'SQLite {version}; threadsafe={threadsafe}; sqliteLibrary={path}')
 if tuple(map(int, version.split('.'))) < (3, 54, 1) or not threadsafe:
-    raise SystemExit('Нужна SQLite 3.54.1 или новее с поддержкой мьютексов')
+    raise SystemExit('SQLite 3.54.1 or later with mutex support is required')
 PY
 ```
 
