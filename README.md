@@ -50,7 +50,7 @@ WSS принимает только `GET /blockpost/v1/tunnel` с HTTP/1.1 WebSo
 Для запуска нужны .NET и ASP.NET Core Runtime версии 10.0.16 или новее и SQLite 3.54.1 или новее с поддержкой мьютексов. Архив содержит нативный помощник `BlockPost.Quic` для своей архитектуры.
 
 - **Windows x64/ARM64.** Установите обе среды выполнения и SQLite отдельно. [Установка](docs/WINDOWS.md)
-- **Linux x64/ARM64.** Требуется glibc 2.34 или новее. Для `sudo sh install.sh 4.0.1` заранее установите обе среды выполнения, SQLite, systemd и OpenSSL 3.5 или новее. Запускайте скрипт из доверенной копии репозитория. [Установка](docs/DEPLOY.md)
+- **Linux x64/ARM64.** Требуется glibc 2.34 или новее. Для `sudo sh install.sh 4.0.1` заранее установите обе среды выполнения, SQLite, systemd и OpenSSL 3.5 или новее. Запускайте скрипт из доверенной копии репозитория. [Установка](docs/DEPLOY.md) · [Fedora 45 / DNF](docs/FEDORA.md)
 - **Linux RISC-V 64.** Нашим сборкам .NET нужна glibc 2.38 или новее. Архив содержит SQLite 3.55.0; установщик использует её отдельно от системной библиотеки. Установите обе среды выполнения, systemd и OpenSSL 3.5 или новее. [Установка](docs/LINUX-RISCV64.md)
 - **Linux ppc64le.** Отдельно установите проверенные .NET и ASP.NET Core 10.0.16. Архив включает SQLite 3.55.0. [Установка](docs/LINUX-PPC64LE.md)
 - **macOS.** Установите обе среды выполнения и SQLite отдельно. Требуется macOS 15 или новее. Используйте x64 на Intel Mac и ARM64 на Apple Silicon. [Установка](docs/MACOS.md)
